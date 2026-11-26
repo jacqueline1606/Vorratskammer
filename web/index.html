@@ -25,6 +25,7 @@
 --loden:light-dark(#3b4a2c,#232d1c);--loden2:light-dark(#566b3e,#4c6236);
 --acc:#e2600f;--frost:light-dark(#e2eff3,#15252b);--frost2:light-dark(#cbe2ea,#1e3740);
 --enamel:light-dark(#fbfcfc,#262e29);--warn:light-dark(#b0390f,#ff8d5e)}
+:root{--surf:var(--card)}.panel{--surf:var(--bg)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
@@ -115,11 +116,39 @@ textarea{min-height:110px;font-size:14px;font-family:ui-monospace,monospace}
 .u-truhe .tub{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:6px;background:var(--enamel);border:2px solid var(--line);border-radius:10px;padding:10px;box-shadow:0 6px 0 -2px var(--line)}
 .u-truhe .ar{min-height:86px;justify-content:flex-end}
 .cap{display:block;text-align:center;color:var(--mute);font-size:12px;margin-top:8px}
-.u-kammer{max-width:460px;background:var(--enamel);border:3px solid var(--line);border-radius:8px;padding:0 10px 10px}
-.u-kammer .ceil{display:flex;justify-content:center;gap:40px;padding:6px 0 8px}
-.u-kammer .ceil i{width:34px;height:5px;border-radius:0 0 4px 4px;background:color-mix(in srgb,#ffd98a 70%,var(--line))}
-.u-kammer .room{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:12px}
-.u-kammer .ar{min-height:62px;border-bottom:6px solid var(--line);border-radius:6px 6px 2px 2px;justify-content:flex-end}
+.u-kammer{max-width:480px}
+.u-kammer .room{display:grid;grid-template-rows:44px minmax(64px,auto) auto;column-gap:6px;row-gap:6px;background:var(--enamel);border:4px solid var(--line);border-radius:4px;padding:8px}
+.u-kammer .wl,.u-kammer .wr{grid-row:1/3;display:flex;flex-direction:column;gap:6px}
+.u-kammer .wl{grid-column:1}.u-kammer .wr{grid-column:3;flex-direction:column-reverse}
+.u-kammer .wb{grid-column:1/-1;grid-row:3;display:flex;gap:6px}
+.u-kammer .wl .ar,.u-kammer .wr .ar{flex:1;min-height:54px}
+.u-kammer .wb .ar{flex:1;min-height:48px}
+.u-kammer .entry{grid-column:2;grid-row:1;position:relative}
+.u-kammer .entry .dg{position:absolute;left:50%;top:-12px;width:46px;margin-left:-23px;height:4px;background:var(--surf)}
+.u-kammer .entry svg{position:absolute;left:50%;top:-10px;margin-left:-23px;width:46px;height:46px;overflow:visible;fill:none;stroke:var(--mute);stroke-width:1.5}
+.u-kammer .entry small{position:absolute;left:calc(50% + 28px);top:2px;font-size:12px;color:var(--mute)}
+.u-kammer .mid{grid-column:2;grid-row:2;display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px;align-content:center}
+.u-kammer .free{grid-column:1/-1;text-align:center;color:var(--mute);font-size:13px}
+.u-kammer .ar{padding:6px 8px}
+.u-kammer .am{white-space:normal;font-size:12px}
+.u-kammer .an{font-size:14px}
+.ar.rg{background:repeating-linear-gradient(0deg,var(--frost) 0 9px,var(--frost2) 9px 11px)}
+.wb .ar.rg{background:repeating-linear-gradient(90deg,var(--frost) 0 9px,var(--frost2) 9px 11px)}
+.ar.rg .an,.ar.rg .am{background:var(--frost);border-radius:4px;padding:0 3px;margin-left:-3px}
+.ar.bx{min-height:60px;border:2px dashed color-mix(in srgb,var(--loden2) 60%,transparent);border-radius:10px}
+.ar.rg.hit,.ar.rg.sel{background:color-mix(in srgb,var(--acc) 24%,var(--frost))}
+.ar.rg.sel{background:var(--frost2)}
+.grp{display:grid;gap:6px;margin-bottom:12px}.grph{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sub2{margin-top:10px;display:grid;gap:7px}.l2{font-size:14px;font-weight:600;color:var(--mute)}
+.chip.add{border-style:dashed;color:var(--mute)}
+.addrow{display:flex;gap:6px}.addrow input{flex:1}.addrow .btn{flex:none}
+.tlist{display:grid;gap:8px;margin:8px 0 12px}
+.trow{border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--bg)}
+.trow header{display:flex;align-items:center;gap:8px}.trow header b{flex:1}
+.trow .chips{margin-top:6px}
+.xs{min-height:36px;min-width:36px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;color:var(--mute);padding:0 8px;font-size:14px}
+.chip.s{min-height:36px;padding:3px 6px 3px 12px;font-size:14px;display:inline-flex;align-items:center;gap:2px;cursor:default}
+.chip.s button{border:0;background:none;color:var(--mute);min-width:30px;min-height:30px;cursor:pointer;font-size:16px}
 .u-ort .box{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;border:2px dashed var(--line);border-radius:12px;padding:10px}
 .nobin{display:block;margin:12px auto 0;background:none;border:0;color:var(--warn);font-size:14px;cursor:pointer;min-height:44px;text-decoration:underline}
 nav.tab{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--card);border-top:1px solid var(--line);padding:4px 0 env(safe-area-inset-bottom)}
@@ -218,7 +247,9 @@ const PIN=svg(ICON.ort),XI=svg('<path d="M6 6l12 12M18 6 6 18"/>');
 const ANIMALS=['Reh','Rotwild','Damwild','Sikawild','Wildschwein','Gams','Muffel','Hase','Kaninchen','Fasan','Wildente','Wildgans','Taube','Sonstiges'];
 const COL={Reh:'#d79a5c',Rotwild:'#c9573c',Damwild:'#e3c98d',Sikawild:'#b98a6d',Wildschwein:'#9c8a78',Gams:'#9dbbcc',Muffel:'#c4a77f',Hase:'#e8d3ad',Kaninchen:'#d4c3b2',Fasan:'#ec8c45',Wildente:'#75b3a5',Wildgans:'#c5cacf',Taube:'#a8a2c8',Sonstiges:'#c3cdb7'};
 const CUTS=['Keule','Rücken','Filet','Schulter / Blatt','Hals','Bauch','Rippen','Haxe','Gulasch','Hackfleisch','Ganzes Stück','Innereien','Knochen (für Fond)','Sonstiges'];
-const PROCS=['Ausgelöst','Mit Knochen','Wurst','Schinken','Geräuchert','Gegart / Eingekocht','Sonstiges'];
+const DEF_TYPES=[{n:'Ausgelöst',s:[]},{n:'Mit Knochen',s:[]},{n:'Wurst',s:['Bratwurst','Salsiccia','Salami','Knacker','Leberwurst']},{n:'Schinken',s:['Rohschinken','Kochschinken']},{n:'Geräuchert',s:[]},{n:'Gegart / Eingekocht',s:[]},{n:'Sonstiges',s:[]}];
+const cleanTypes=t=>Array.isArray(t)?t.filter(x=>x&&typeof x.n==='string'&&x.n.trim()).slice(0,60).map(x=>({n:x.n.trim().slice(0,40),s:(Array.isArray(x.s)?x.s:[]).filter(y=>typeof y==='string'&&y.trim()).slice(0,60).map(y=>y.trim().slice(0,40))})):null;
+const procLabel=p=>p.proc?(p.procSub?p.proc+': '+p.procSub:p.proc):'';
 const $=(s,r=document)=>r.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -235,12 +266,12 @@ const aName=p=>p.animal==='Sonstiges'&&p.animalOther?p.animalOther:(p.animal||'U
 const place=id=>id?S.places.find(x=>x.id===id):null;
 function loc(p){const pl=place(p.placeId);if(!pl)return['',''];const a=(pl.areas||[]).some(x=>x.id===p.areaId)?p.areaId:'';return[pl.id,a]}
 function locText(p){const[pid,aid]=loc(p);const pl=place(pid);if(!pl)return'Ohne Lagerort';const a=pl.areas.find(x=>x.id===aid);return pl.name+(a?' › '+a.name:'')}
-const hay=p=>{const pl=place(loc(p)[0]);return[aName(p),p.animal,p.cut,p.proc,p.note,locText(p),pl?KINDS[pl.kind].l:'',fmtD(p.date)].join(' ').toLowerCase()};
+const hay=p=>{const pl=place(loc(p)[0]);return[aName(p),p.animal,p.cut,p.proc,p.procSub,p.note,locText(p),pl?KINDS[pl.kind].l:'',fmtD(p.date)].join(' ').toLowerCase()};
 
 /* ---------- Speicher ---------- */
-let S={places:[],packs:[]},mode='local',base=null,packsCol=null;
+let S={places:[],packs:[],types:clone(DEF_TYPES)},mode='local',base=null,packsCol=null;
 const LS='wildvorrat.v1',PREF='wildvorrat.pref';
-try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&Array.isArray(j.packs))S={places:Array.isArray(j.places)?j.places:[],packs:j.packs}}catch(e){}
+try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&Array.isArray(j.packs))S={places:Array.isArray(j.places)?j.places:[],packs:j.packs,types:cleanTypes(j.types)||clone(DEF_TYPES)}}catch(e){}
 let pref={};try{pref=JSON.parse(localStorage.getItem(PREF)||'{}')||{}}catch(e){}
 const savePref=()=>{try{localStorage.setItem(PREF,JSON.stringify(pref))}catch(e){}};
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast('Lokales Speichern nicht möglich')}};
@@ -249,7 +280,7 @@ function q(key,fn){const p=(chains[key]||Promise.resolve()).then(fn).catch(fail)
 function fail(e){const c=e&&e.code;toast(c==='quota_exceeded'?'Speicher voll – bitte alte Einträge löschen.':'Speichern fehlgeschlagen'+(c?' ('+c+')':''));if(c==='revoked'){mode='local';status('err')}}
 function putPack(p){if(mode==='db'){const b=clone(p);delete b.id;q(p.id,()=>packsCol.doc(p.id).set(b))}else saveLocal()}
 function delPack(id){if(mode==='db')q(id,()=>packsCol.doc(id).delete());else saveLocal()}
-function putPlaces(){if(mode==='db'){const b={places:clone(S.places),v:1};q('_places',()=>base.set(b))}else saveLocal()}
+function putPlaces(){if(mode==='db'){const b={places:clone(S.places),types:clone(S.types),v:1};q('_places',()=>base.set(b))}else saveLocal()}
 function status(k){const m={local:['ok','Lokal'],sync:['','Verbinde …'],ok:['ok','Synchronisiert'],slow:['warn','Offline'],err:['warn','Nicht synchronisiert']}[k];const el=$('#st');el.className='pill '+m[0];el.lastElementChild.textContent=m[1]}
 
 (async()=>{
@@ -265,7 +296,7 @@ function status(k){const m={local:['ok','Lokal'],sync:['','Verbinde …'],ok:['o
     const check=()=>{if(done||!pDef||!kDef)return;done=true;clearTimeout(timer);status('ok');
       if(!S.places.length&&!S.packs.length&&(local.places.length||local.packs.length)){S=local;putPlaces();S.packs.forEach(putPack);render();toast('Daten dieses Geräts in dein Konto übernommen')}};
     const dead=e=>{clearTimeout(timer);done=true;status('err');if(e&&e.code==='revoked')mode='local'};
-    base.onSnapshot(s=>{const b=s.exists?s.data():null;S.places=b&&Array.isArray(b.places)?clone(b.places):[];if(!s.metadata.fromCache)pDef=true;check();render()},dead);
+    base.onSnapshot(s=>{const b=s.exists?s.data():null;S.places=b&&Array.isArray(b.places)?clone(b.places):[];S.types=b&&cleanTypes(b.types)||clone(DEF_TYPES);if(!s.metadata.fromCache)pDef=true;check();render()},dead);
     packsCol.onSnapshot(s=>{S.packs=s.docs.map(x=>Object.assign(clone(x.data()),{id:x.id}));if(!s.metadata.fromCache)kDef=true;check();render()},dead);
   }catch(e){mode='local';status('local')}
 })();
@@ -275,7 +306,7 @@ let fA='',fP='',qv='',sortBy=pref.sort||'new';
 $('#sort').value=sortBy;
 function areaCounts(){const m={};S.packs.forEach(p=>{const[k,a]=loc(p);for(const key of[k+'|'+a,k+'|*']){(m[key]=m[key]||{n:0,g:0});m[key].n++;m[key].g+=p.weight||0}});return m}
 function packCard(p){const old=ageM(p.date)>=12;
-  return `<button class="pk" data-act="pack" data-id="${esc(p.id)}"><span class="dot" style="background:${COL[p.animal]||COL.Sonstiges}"></span><span class="pt"><b>${esc(aName(p))}${p.cut?' · '+esc(p.cut):''}</b><small>${[p.proc,p.date?'eingefroren '+fmtD(p.date):''].filter(Boolean).map(esc).join(' · ')}${old?' · <em class="old">über 1 Jahr</em>':''}</small><small class="loc">${PIN}<span>${esc(locText(p))}</span></small></span><span class="pw">${fmtW(p.weight)}</span></button>`}
+  return `<button class="pk" data-act="pack" data-id="${esc(p.id)}"><span class="dot" style="background:${COL[p.animal]||COL.Sonstiges}"></span><span class="pt"><b>${esc(aName(p))}${p.cut?' · '+esc(p.cut):''}</b><small>${[procLabel(p),p.date?'eingefroren '+fmtD(p.date):''].filter(Boolean).map(esc).join(' · ')}${old?' · <em class="old">über 1 Jahr</em>':''}</small><small class="loc">${PIN}<span>${esc(locText(p))}</span></small></span><span class="pw">${fmtW(p.weight)}</span></button>`}
 function emptyHTML(){return `<div class="empty"><h3>Die Truhe ist noch leer</h3><p class="hint">Lege zuerst deine Tiefkühlgeräte mit ihren Schubladen an – oder fang direkt mit einer Packung an.</p><div class="acts"><button class="btn" data-act="newpack">Erste Packung anlegen</button><button class="btn sec" data-act="newplace">Lagerort anlegen</button><button class="btn sec" data-act="sample">Beispiel ansehen</button></div></div>`}
 function renderVorrat(){
   const P=S.packs,tot=P.reduce((s,p)=>s+(p.weight||0),0),by={};
@@ -284,8 +315,8 @@ function renderVorrat(){
   if(fA&&!by[fA])fA='';
   $('#hero').innerHTML=`<div><span class="lab">Gesamtvorrat</span><b class="big">${fmtKg(tot)}</b><span class="sub">${P.length} ${P.length===1?'Packung':'Packungen'} · ${S.places.length} ${S.places.length===1?'Lagerort':'Lagerorte'}</span></div>
   <div class="bars">${rows.length?rows.map(([k,v])=>`<button class="bar${fA===k?' on':''}" data-act="fa" data-v="${esc(k)}"><span class="bn">${esc(k)}</span><span class="bt"><span style="width:${Math.max(3,v.g/max*100)}%;background:${COL[k]||COL.Sonstiges}"></span></span><span class="bv">${fmtKg(v.g)} <small>${v.n}×</small></span></button>`).join(''):'<p class="hint">Noch keine Packungen erfasst.</p>'}</div>`;
-  const procs=PROCS.filter(x=>P.some(p=>p.proc===x));if(fP&&!procs.includes(fP))fP='';
-  $('#chips').innerHTML=rows.length>1||procs.length>1?`<div class="chips row">${[['','Alle Tiere'],...rows.map(r=>[r[0],r[0]])].map(([v,l])=>`<button class="chip" data-act="fa" data-v="${esc(v)}" aria-pressed="${fA===v}">${esc(l)}</button>`).join('')}</div>${procs.length>1?`<div class="chips row">${[['','Jede Verarbeitung'],...procs.map(x=>[x,x])].map(([v,l])=>`<button class="chip" data-act="fp" data-v="${esc(v)}" aria-pressed="${fP===v}">${esc(l)}</button>`).join('')}</div>`:''}`:'';
+  const procs=[...new Set([...S.types.map(t=>t.n),...P.map(p=>p.proc)])].filter(x=>x&&P.some(p=>p.proc===x));if(fP&&!procs.includes(fP))fP='';
+  $('#chips').innerHTML=rows.length>1||procs.length>1?`<div class="chips row">${[['','Alle Tiere'],...rows.map(r=>[r[0],r[0]])].map(([v,l])=>`<button class="chip" data-act="fa" data-v="${esc(v)}" aria-pressed="${fA===v}">${esc(l)}</button>`).join('')}</div>${procs.length>1?`<div class="chips row">${[['','Jede Warenart'],...procs.map(x=>[x,x])].map(([v,l])=>`<button class="chip" data-act="fp" data-v="${esc(v)}" aria-pressed="${fP===v}">${esc(l)}</button>`).join('')}</div>`:''}`:'';
   if(!P.length){$('#list').innerHTML=emptyHTML();return}
   const terms=qv.toLowerCase().split(/\s+/).filter(Boolean);
   const L=P.filter(p=>(!fA||p.animal===fA)&&(!fP||p.proc===fP)&&(!terms.length||terms.every(t=>hay(p).includes(t))));
@@ -297,12 +328,23 @@ function renderVorrat(){
 function unitHTML(pl,o={}){
   const ar=pl.areas&&pl.areas.length?pl.areas:[{id:'',name:pl.kind==='ort'?'Gesamter Ort':'Innenraum'}];
   const act=o.inert?'':o.pick?'pickarea':'area';
-  const cell=a=>{const c=o.counts&&o.counts[pl.id+'|'+a.id];const cls='ar'+(o.hit===a.id?' hit':'')+(o.sel===a.id?' sel':'');
+  const cell=(a,x)=>{const c=o.counts&&o.counts[pl.id+'|'+a.id];const cls='ar'+(x?' '+x:'')+(o.hit===a.id?' hit':'')+(o.sel===a.id?' sel':'');
     return `<button type="button" class="${cls}" ${act?'data-act="'+act+'"':'tabindex="-1"'} data-place="${esc(pl.id)}" data-area="${esc(a.id)}"><span class="an">${esc(a.name)}</span>${o.counts?`<span class="am">${c?c.n+' × · '+fmtW(c.g):'leer'}</span>`:''}</button>`};
-  const cells=ar.map(cell).join(''),whole=o.hit===''&&pl.areas&&pl.areas.length?' hitall':'';
+  const cells=ar.map(a=>cell(a)).join(''),whole=o.hit===''&&pl.areas&&pl.areas.length?' hitall':'';
   if(pl.kind==='schrank')return `<div class="unit u-schrank${whole}"><div class="ctl"><b></b><i></i></div><div class="stack">${cells}</div></div>`;
   if(pl.kind==='truhe')return `<div class="unit u-truhe${whole}" style="--c:${Math.min(ar.length,4)}"><div class="lid"></div><div class="tub">${cells}</div><small class="cap">Blick von oben</small></div>`;
-  if(pl.kind==='kammer')return `<div class="unit u-kammer${whole}"><div class="ceil"><i></i><i></i></div><div class="room" style="--c:${ar.length>1?2:1}">${cells}</div></div>`;
+  if(pl.kind==='kammer'){
+    const has=pl.areas&&pl.areas.length,rg=has?pl.areas.filter(a=>a.type!=='box'):[],bx=has?pl.areas.filter(a=>a.type==='box'):[{id:'',name:'Gesamte Kammer'}];
+    const n=rg.length;let L=0,B=0,R=0;if(n<=1)B=n;else if(n===2){L=1;R=1}else{B=Math.ceil(n/3);L=Math.ceil((n-B)/2);R=n-B-L}
+    const wl=rg.slice(0,L),wb=rg.slice(L,L+B),wr=rg.slice(L+B);
+    const cols=`${L?'minmax(0,1fr)':'0px'} minmax(0,${bx.length?1.5:1.1}fr) ${R?'minmax(0,1fr)':'0px'}`;
+    return `<div class="unit u-kammer${whole}"><div class="room" style="grid-template-columns:${cols};column-gap:${L||R?6:0}px">
+      <div class="entry"><span class="dg"></span><svg viewBox="0 0 46 46"><path d="M1 2v38"/><path d="M45 2A44 44 0 0 1 1 40" stroke-dasharray="3 3"/></svg><small>Tür</small></div>
+      <div class="wl">${wl.map(a=>cell(a,'rg')).join('')}</div>
+      <div class="mid">${bx.length?bx.map(a=>cell(a,'bx')).join(''):'<span class="free">freie Fläche</span>'}</div>
+      <div class="wr">${wr.map(a=>cell(a,'rg')).join('')}</div>
+      <div class="wb">${wb.map(a=>cell(a,'rg')).join('')}</div>
+    </div><small class="cap">Draufsicht · Tür oben</small></div>`}
   return `<div class="unit u-ort${whole}"><div class="box">${cells}</div></div>`;
 }
 function renderLager(){
@@ -325,7 +367,7 @@ function refreshSheet(){if(!ctx)return;const st=$('#panel').scrollTop;if(ctx.t==
 function showPack(id,keep){
   const p=S.packs.find(x=>x.id===id);if(!p)return;const[pid,aid]=loc(p),pl=place(pid),old=ageM(p.date)>=12;
   openSheet(head(`<span class="dot lg" style="background:${COL[p.animal]||COL.Sonstiges}"></span><h2>${esc(aName(p))}${p.cut?' · '+esc(p.cut):''}</h2>`)+
-  `<div class="facts"><div><span>Gewicht</span><b>${fmtW(p.weight)}</b></div><div><span>Verarbeitung</span><b>${esc(p.proc||'–')}</b></div><div><span>Eingefroren</span><b>${p.date?fmtD(p.date):'–'}</b>${old?'<em class="old">über 1 Jahr</em>':''}</div></div>
+  `<div class="facts"><div><span>Gewicht</span><b>${fmtW(p.weight)}</b></div><div><span>Warenart</span><b>${esc(procLabel(p)||'–')}</b></div><div><span>Eingefroren</span><b>${p.date?fmtD(p.date):'–'}</b>${old?'<em class="old">über 1 Jahr</em>':''}</div></div>
   ${p.note?`<p class="note">${esc(p.note)}</p>`:''}
   <h3 class="sec">Hier liegt die Packung</h3><p class="where">${PIN}<b>${esc(locText(p))}</b></p>
   ${pl?`<div class="unitwrap">${unitHTML(pl,{hit:aid,counts:areaCounts()})}</div>`:'<p class="hint">Dieser Packung ist noch kein Lagerort zugewiesen. Über „Bearbeiten“ kannst du ihn festlegen.</p>'}
@@ -345,22 +387,37 @@ function showArea(pid,aid){
 let pf=null;
 function packForm(p,preset){
   const src=p||preset||{};
-  pf={id:p&&!p._dup?p.id:null,animal:src.animal||'',proc:src.proc||'',placeId:p?p.placeId||'':preset&&preset.place!=null?preset.place:(place(pref.place)?pref.place:''),areaId:p?p.areaId||'':preset&&preset.area!=null?preset.area:'',n:1};
+  pf={id:p&&!p._dup?p.id:null,animal:src.animal||'',proc:src.proc||'',sub:src.procSub||'',adding:null,placeId:p?p.placeId||'':preset&&preset.place!=null?preset.place:(place(pref.place)?pref.place:''),areaId:p?p.areaId||'':preset&&preset.area!=null?preset.area:'',n:1};
   if(!place(pf.placeId)){pf.placeId='';pf.areaId=''}
   const wv=src.weight?(src.weight>=1000?nf.format(src.weight/1000)+' kg':src.weight+' g'):'';
   openSheet(head(`<h2>${pf.id?'Packung bearbeiten':'Neue Packung'}</h2>`)+`<form id="pform" novalidate>
   <div class="f"><span class="l">Tier</span><div class="chips">${ANIMALS.map(a=>`<button type="button" class="chip" data-act="pfa" data-v="${a}" aria-pressed="${pf.animal===a}">${a}</button>`).join('')}</div><input type="text" id="pf-ao" placeholder="Welches Tier?" value="${esc(src.animalOther||'')}" ${pf.animal==='Sonstiges'?'':'hidden'}></div>
   <div class="two"><div class="f"><label class="l" for="pf-cut">Teilstück <small>optional</small></label><select id="pf-cut"><option value="">–</option>${CUTS.map(c=>`<option${src.cut===c?' selected':''}>${c}</option>`).join('')}</select></div>
   <div class="f"><label class="l" for="pf-w">Gewicht</label><input id="pf-w" type="text" inputmode="decimal" placeholder="z. B. 1,2 kg oder 800 g" value="${esc(wv)}"><small class="hint" id="pf-wh">${wv?'= '+fmtW(src.weight):'Ohne Einheit: unter 30 = kg, sonst g'}</small></div></div>
-  <div class="f"><span class="l">Verarbeitung</span><div class="chips">${PROCS.map(x=>`<button type="button" class="chip" data-act="pfp" data-v="${x}" aria-pressed="${pf.proc===x}">${x}</button>`).join('')}</div></div>
+  <div class="f"><span class="l">Warenart</span><div id="pf-types"></div></div>
   <div class="two"><div class="f"><label class="l" for="pf-d">Eingefroren am</label><input id="pf-d" type="date" value="${esc(p&&!p._dup?p.date||'':today())}"></div>
   ${pf.id?'':`<div class="f"><span class="l">Anzahl gleicher Packungen</span><div class="step"><button type="button" data-act="cnt" data-d="-1" aria-label="weniger">−</button><output id="pf-n">1</output><button type="button" data-act="cnt" data-d="1" aria-label="mehr">+</button></div></div>`}</div>
   <div class="f"><label class="l" for="pf-pl">Lagerort</label><select id="pf-pl"><option value="">Ohne Lagerort</option>${S.places.map(x=>`<option value="${esc(x.id)}"${pf.placeId===x.id?' selected':''}>${esc(x.name)} (${KINDS[x.kind].l})</option>`).join('')}</select>${S.places.length?'':'<small class="hint">Lagerorte legst du unten im Bereich „Lager“ an.</small>'}<div id="pf-unit"></div></div>
   <div class="f"><label class="l" for="pf-no">Notiz <small>optional</small></label><input id="pf-no" type="text" placeholder="z. B. Revier, Erleger, Rezeptidee" value="${esc(src.note||'')}"></div>
   <p class="err" id="pf-err"></p>
   <div class="acts"><button class="btn" type="submit">${pf.id?'Speichern':'Packung anlegen'}</button><button class="btn sec" type="button" data-act="close">Abbrechen</button></div></form>`,{t:'pf'});
-  pfUnit();
+  pfTypes();pfUnit();
 }
+const typeOf=n=>S.types.find(t=>t.n===n);
+function pfTypes(){const el=$('#pf-types');if(!el)return;
+  const names=S.types.map(t=>t.n);if(pf.proc&&!names.includes(pf.proc))names.push(pf.proc);
+  const chip=(act,v,on)=>`<button type="button" class="chip" data-act="${act}" data-v="${esc(v)}" aria-pressed="${on}">${esc(v)}</button>`;
+  const addRow=(ph)=>`<div class="addrow"><input type="text" id="nt-in" maxlength="40" placeholder="${ph}" enterkeyhint="done"><button type="button" class="btn sm" data-act="addok">Hinzufügen</button></div>`;
+  let h=`<div class="chips">${names.map(n=>chip('pfp',n,pf.proc===n)).join('')}<button type="button" class="chip add" data-act="addtype">+ Neue Warenart</button></div>`;
+  if(pf.adding==='type')h+=addRow('z. B. Pastete, Leberkäse, Fond');
+  if(pf.proc){const t=typeOf(pf.proc),subs=t?t.s.slice():[];if(pf.sub&&!subs.includes(pf.sub))subs.push(pf.sub);
+    h+=`<div class="sub2"><span class="l2">Sorte von „${esc(pf.proc)}“ <small>optional</small></span><div class="chips">${subs.map(s=>chip('pfs',s,pf.sub===s)).join('')}<button type="button" class="chip add" data-act="addsub">+ Neue Sorte</button></div>${pf.adding==='sub'?addRow('z. B. Salsiccia, Bratwurst grob'):''}</div>`}
+  el.innerHTML=h;if(pf.adding){const i=$('#nt-in');if(i)i.focus()}}
+function addOk(){const i=$('#nt-in');if(!i)return;const v=i.value.trim().slice(0,40);if(!v){pf.adding=null;return pfTypes()}
+  const eq=(a,b)=>a.toLowerCase()===b.toLowerCase();
+  if(pf.adding==='type'){let t=S.types.find(x=>eq(x.n,v));if(!t){t={n:v,s:[]};S.types.push(t);toast('Warenart „'+v+'“ angelegt')}pf.proc=t.n;pf.sub=''}
+  else if(pf.proc){let t=typeOf(pf.proc);if(!t){t={n:pf.proc,s:[]};S.types.push(t)}let s=t.s.find(x=>eq(x,v));if(!s){s=v;t.s.push(v);toast('Sorte „'+v+'“ angelegt')}pf.sub=s}
+  pf.adding=null;putPlaces();pfTypes()}
 function pfUnit(){const pl=place(pf.placeId),el=$('#pf-unit');if(!el)return;
   el.innerHTML=pl?`<p class="hint">${pl.areas.length?'Tippe auf den Bereich, in den die Packung kommt:':'Dieser Ort hat keine Unterteilung.'}</p>${unitHTML(pl,{pick:true,sel:pf.areaId,counts:areaCounts()})}`:''}
 function savePack(){
@@ -368,7 +425,7 @@ function savePack(){
   if(!pf.animal)return err('Bitte ein Tier auswählen.');
   const w=parseW($('#pf-w').value);if(isNaN(w))return err('Das Gewicht wurde nicht erkannt – z. B. „1,2 kg“ oder „800 g“.');
   const pl=place(pf.placeId);
-  const body={animal:pf.animal,animalOther:pf.animal==='Sonstiges'?$('#pf-ao').value.trim().slice(0,60):'',cut:$('#pf-cut').value,proc:pf.proc,weight:w,date:$('#pf-d').value||'',placeId:pl?pl.id:'',areaId:pl&&pl.areas.some(a=>a.id===pf.areaId)?pf.areaId:'',note:$('#pf-no').value.trim().slice(0,300),updated:Date.now()};
+  const body={animal:pf.animal,animalOther:pf.animal==='Sonstiges'?$('#pf-ao').value.trim().slice(0,60):'',cut:$('#pf-cut').value,proc:pf.proc,procSub:pf.proc?pf.sub:'',weight:w,date:$('#pf-d').value||'',placeId:pl?pl.id:'',areaId:pl&&pl.areas.some(a=>a.id===pf.areaId)?pf.areaId:'',note:$('#pf-no').value.trim().slice(0,300),updated:Date.now()};
   pref.place=body.placeId;savePref();
   if(pf.id){const i=S.packs.findIndex(x=>x.id===pf.id);if(i<0)return closeSheet();S.packs[i]=Object.assign({},S.packs[i],body);putPack(S.packs[i]);render();showPack(pf.id);toast('Gespeichert');return}
   const ids=[];for(let i=0;i<pf.n;i++){const p=Object.assign({id:nid(),created:Date.now()+i},body);ids.push(p.id);S.packs.push(p);putPack(p)}
@@ -383,17 +440,25 @@ function placeForm(pl){
   openSheet(head(`<h2>${plf.id?'Lagerort bearbeiten':'Neuer Lagerort'}</h2>`)+`<form id="plform" novalidate>
   <div class="f"><span class="l">Art</span><div class="kinds">${Object.entries(KINDS).map(([k,v])=>`<button type="button" class="kind" data-act="plk" data-v="${k}" aria-pressed="${plf.kind===k}">${svg(ICON[k])}<span>${v.l}</span></button>`).join('')}</div></div>
   <div class="f"><label class="l" for="pl-n">Name</label><input id="pl-n" type="text" maxlength="60" value="${esc(plf.name)}" placeholder="${esc(KINDS[plf.kind].ph)}"></div>
-  <div class="f"><span class="l">Bereiche <small>Schubladen, Körbe, Regale, Fächer …</small></span><div class="step"><button type="button" data-act="plc" data-d="-1" aria-label="Bereich entfernen">−</button><output id="pl-cnt"></output><button type="button" data-act="plc" data-d="1" aria-label="Bereich hinzufügen">+</button></div><div id="pl-areas"></div></div>
+  <div class="f"><span class="l">Bereiche <small id="pl-hint"></small></span><div id="pl-areas"></div></div>
   <div class="f"><span class="l">Vorschau</span><div id="pl-prev"></div></div>
   <p class="err" id="pl-err"></p>
   <div class="acts"><button class="btn" type="submit">Speichern</button>${plf.id?'<button type="button" class="btn dang" data-act="pldel">Lagerort löschen</button>':''}</div></form>`,{t:'plf'});
   plAreas();
 }
-function plAreas(){$('#pl-cnt').textContent=plf.areas.length;$('#pl-areas').innerHTML=plf.areas.map((a,i)=>`<div class="arow"><input type="text" data-i="${i}" maxlength="40" value="${esc(a.name)}" aria-label="Name von Bereich ${i+1}"><button type="button" data-act="plx" data-i="${i}" aria-label="Bereich entfernen">×</button></div>`).join('')||'<p class="hint">Keine Unterteilung – der ganze Ort ist ein Fach.</p>';plPrev()}
-function plPrev(){$('#pl-prev').innerHTML=unitHTML({id:'_',kind:plf.kind,areas:plf.areas.map((a,i)=>({id:a.id,name:a.name||KINDS[plf.kind].a+' '+(i+1)}))},{inert:true})}
+const stepper=(t,n,lab)=>`<div class="step"><button type="button" data-act="plc" data-t="${t}" data-d="-1" aria-label="${lab} entfernen">−</button><output>${n}</output><button type="button" data-act="plc" data-t="${t}" data-d="1" aria-label="${lab} hinzufügen">+</button></div>`;
+function plAreas(){
+  const row=(a,i)=>`<div class="arow"><input type="text" data-i="${i}" maxlength="40" value="${esc(a.name)}" aria-label="Name von ${esc(a.name||'Bereich')}"><button type="button" data-act="plx" data-i="${i}" aria-label="Entfernen">×</button></div>`;
+  let h;
+  if(plf.kind==='kammer'){plf.areas.forEach(a=>{if(a.type!=='box')a.type='regal'});
+    const grp=(t,lab,one)=>{const idx=plf.areas.map((a,i)=>[a,i]).filter(x=>x[0].type===t);return `<div class="grp"><div class="grph"><span class="l2">${lab}</span>${stepper(t,idx.length,one)}</div>${idx.map(x=>row(x[0],x[1])).join('')}</div>`};
+    h=grp('regal','Regale an den Wänden','Regal')+grp('box','Boxen in der Mitte','Box');$('#pl-hint').textContent='Regale stehen an den Wänden, Boxen mittig im Raum';
+  }else{h=`<div class="grp"><div class="grph">${stepper('',plf.areas.length,'Bereich')}</div>${plf.areas.map(row).join('')||'<p class="hint">Keine Unterteilung – der ganze Ort ist ein Fach.</p>'}</div>`;$('#pl-hint').textContent='Schubladen, Körbe, Fächer …'}
+  $('#pl-areas').innerHTML=h;plPrev()}
+function plPrev(){$('#pl-prev').innerHTML=unitHTML({id:'_',kind:plf.kind,areas:plf.areas.map((a,i)=>({id:a.id,type:a.type,name:a.name||(a.type==='box'?'Box':KINDS[plf.kind].a)+' '+(i+1)}))},{inert:true})}
 function savePlace(){
   const name=$('#pl-n').value.trim();if(!name){$('#pl-err').textContent='Bitte gib dem Lagerort einen Namen.';$('#pl-n').focus();return}
-  const pl={id:plf.id||nid(),kind:plf.kind,name,areas:plf.areas.map((a,i)=>({id:a.id,name:a.name.trim()||KINDS[plf.kind].a+' '+(i+1)}))};
+  const pl={id:plf.id||nid(),kind:plf.kind,name,areas:plf.areas.map((a,i)=>Object.assign({id:a.id,name:a.name.trim()||KINDS[plf.kind].a+' '+(i+1)},plf.kind==='kammer'?{type:a.type==='box'?'box':'regal'}:{}))};
   if(plf.id){const i=S.places.findIndex(x=>x.id===plf.id);S.places[i]=pl;S.packs.forEach(p=>{if(p.placeId===pl.id&&p.areaId&&!pl.areas.some(a=>a.id===p.areaId)){p.areaId='';putPack(p)}})}
   else S.places.push(pl);
   putPlaces();closeSheet();render();location.hash='#lager';toast(plf.id?'Lagerort gespeichert':'Lagerort angelegt');
@@ -405,7 +470,7 @@ const okId=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,60}$/.test(v);
 const inApp=location.host==='appassets.androidplatform.net';
 const sandboxed=(()=>{try{return window.top!==window.self}catch(e){return true}})();
 const canFile=()=>!inApp&&!sandboxed;
-const backupText=()=>JSON.stringify({app:'wildvorrat',v:1,exported:new Date().toISOString(),places:S.places,packs:S.packs});
+const backupText=()=>JSON.stringify({app:'wildvorrat',v:2,exported:new Date().toISOString(),places:S.places,packs:S.packs,types:S.types});
 async function exportFile(){const name='wildvorrat-sicherung-'+today()+'.json',blob=new Blob([backupText()],{type:'application/json'});
   try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Wildvorrat-Sicherung'});return}}catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Sicherung gespeichert')}
@@ -413,16 +478,22 @@ function dataSheet(){
   openSheet(head('<h2>Daten & App</h2>')+`
   <div class="box2"><h3>Speicherung</h3><p>${mode==='db'?'Deine Daten liegen privat in deinem Claude-Konto und sind auf jedem Gerät da, auf dem du angemeldet bist.':'Deine Daten liegen nur auf diesem Gerät – sie werden nicht ins Internet übertragen. Mach ab und zu eine Sicherung und bewahre sie auf (z. B. per Mail an dich selbst).'}</p></div>
   ${inApp?'':`<div class="box2"><h3>Als App auf den Startbildschirm</h3><p><b>iPhone / iPad (Safari):</b></p><ol><li>Diese Seite in Safari öffnen</li><li>Teilen-Symbol antippen</li><li>„Zum Home-Bildschirm“ wählen</li></ol><p><b>Android (Chrome):</b></p><ol><li>Seite in Chrome öffnen</li><li>Menü ⋮ antippen</li><li>„Zum Startbildschirm hinzufügen“</li></ol></div>`}
+  <div class="box2" id="tbox"></div>
   <div class="box2"><h3>Sicherung</h3><p class="hint">Alle Lagerorte und Packungen als Text – zum Aufbewahren oder Übertragen.</p><div class="acts"><button class="btn sec" data-act="export">Daten kopieren</button>${canFile()?'<button class="btn sec" data-act="exportfile">Als Datei sichern</button>':''}</div><textarea id="exp" readonly hidden aria-label="Sicherungsdaten"></textarea></div>
   <div class="box2"><h3>Wiederherstellen</h3><p class="hint">Sicherung hier einfügen. Ersetzt alle aktuellen Daten.</p>${canFile()?'<div class="acts" style="margin:0 0 8px"><label class="btn sec">Sicherungsdatei öffnen<input type="file" id="impfile" accept=".json,application/json,text/plain" hidden></label></div>':''}<textarea id="imp" placeholder='{"places":[…],"packs":[…]}' aria-label="Sicherung einfügen"></textarea><div class="acts"><button class="btn sec" data-act="import">Importieren</button></div></div>
-  <div class="box2"><h3>Alles löschen</h3><div class="acts" style="margin-top:6px"><button class="btn dang" data-act="wipe">Alle Daten löschen</button></div></div>`,{t:'data'});
+  <div class="box2"><h3>Alles löschen</h3><div class="acts" style="margin-top:6px"><button class="btn dang" data-act="wipe">Alle Daten löschen</button></div></div>`,{t:'data'});typesBox();
 }
-function replaceAll(n){S.packs.forEach(p=>delPack(p.id));S={places:n.places,packs:n.packs};putPlaces();S.packs.forEach(putPack);if(mode!=='db')saveLocal();render()}
+function typesBox(){const el=$('#tbox');if(!el)return;
+  el.innerHTML=`<h3>Warenarten & Sorten</h3><p class="hint">Eigene Warenarten anlegen und genauer unterteilen, z. B. Wurst → Salsiccia, Bratwurst.</p>
+  <div class="tlist">${S.types.map((t,i)=>`<div class="trow"><header><b>${esc(t.n)}</b><button type="button" class="xs" data-act="deltype" data-i="${i}">Löschen</button></header>${t.s.length?`<div class="chips">${t.s.map((s,j)=>`<span class="chip s">${esc(s)}<button type="button" data-act="delsub" data-i="${i}" data-j="${j}" aria-label="Sorte ${esc(s)} entfernen">×</button></span>`).join('')}</div>`:''}</div>`).join('')}</div>
+  <div class="f" style="margin-bottom:8px"><label class="l" for="mt-in">Neu hinzufügen</label><input type="text" id="mt-in" maxlength="40" placeholder="Name, z. B. Salsiccia"><select id="mt-to" aria-label="Wohin"><option value="">als neue Warenart</option>${S.types.map((t,i)=>`<option value="${i}">als Sorte von „${esc(t.n)}“</option>`).join('')}</select></div>
+  <button type="button" class="btn sec sm" data-act="mtadd">Hinzufügen</button><p class="hint">Bereits erfasste Packungen behalten ihre Warenart, auch wenn du sie hier löschst.</p>`}
+function replaceAll(n){S.packs.forEach(p=>delPack(p.id));S={places:n.places,packs:n.packs,types:n.types||clone(DEF_TYPES)};putPlaces();S.packs.forEach(putPack);if(mode!=='db')saveLocal();render()}
 function sample(){
   const d=m=>{const x=new Date();x.setMonth(x.getMonth()-m);return x.toISOString().slice(0,10)};
   const sch={id:nid(),kind:'schrank',name:'Tiefkühlschrank Keller',areas:defAreas('schrank')},tr={id:nid(),kind:'truhe',name:'Truhe Garage',areas:defAreas('truhe')};
   const mk=(an,cut,proc,g,m,pl,ai,note)=>({id:nid(),created:Date.now(),animal:an,animalOther:'',cut,proc,weight:g,date:d(m),placeId:pl.id,areaId:pl.areas[ai].id,note:note||'Beispiel',updated:Date.now()});
-  const P=[mk('Reh','Keule','Mit Knochen',1850,1,sch,0),mk('Reh','Rücken','Ausgelöst',620,1,sch,0),mk('Reh','Gulasch','Ausgelöst',800,2,sch,1),mk('Wildschwein','Bauch','Mit Knochen',1400,3,sch,2),mk('Wildschwein','Hackfleisch','Ausgelöst',500,3,sch,2),mk('Wildschwein','','Wurst',900,4,sch,3,'Beispiel – Bratwurst'),mk('Rotwild','Schulter / Blatt','Ausgelöst',2300,6,tr,0),mk('Rotwild','Keule','Schinken',1600,9,tr,1),mk('Fasan','Ganzes Stück','Mit Knochen',950,14,tr,2)];
+  const P=[mk('Reh','Keule','Mit Knochen',1850,1,sch,0),mk('Reh','Rücken','Ausgelöst',620,1,sch,0),mk('Reh','Gulasch','Ausgelöst',800,2,sch,1),mk('Wildschwein','Bauch','Mit Knochen',1400,3,sch,2),mk('Wildschwein','Hackfleisch','Ausgelöst',500,3,sch,2),Object.assign(mk('Wildschwein','','Wurst',900,4,sch,3),{procSub:'Bratwurst'}),mk('Rotwild','Schulter / Blatt','Ausgelöst',2300,6,tr,0),mk('Rotwild','Keule','Schinken',1600,9,tr,1),mk('Fasan','Ganzes Stück','Mit Knochen',950,14,tr,2)];
   S.places.push(sch,tr);P.forEach(p=>S.packs.push(p));putPlaces();P.forEach(putPack);render();toast('Beispiel angelegt – über „Bearbeiten“ wieder löschbar');
 }
 
@@ -451,13 +522,23 @@ document.addEventListener('click',e=>{
   else if(a==='sample')sample();
   else if(a==='data')dataSheet();
   else if(a==='pfa'){pf.animal=v;b.parentNode.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));const o=$('#pf-ao');o.hidden=v!=='Sonstiges';if(!o.hidden)o.focus()}
-  else if(a==='pfp'){pf.proc=pf.proc===v?'':v;b.parentNode.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.v===pf.proc))}
+  else if(a==='pfp'){if(pf.proc!==v)pf.sub='';pf.proc=pf.proc===v?'':v;if(pf.adding==='sub')pf.adding=null;pfTypes()}
+  else if(a==='pfs'){pf.sub=pf.sub===v?'':v;pfTypes()}
+  else if(a==='addtype'){pf.adding=pf.adding==='type'?null:'type';pfTypes()}
+  else if(a==='addsub'){pf.adding=pf.adding==='sub'?null:'sub';pfTypes()}
+  else if(a==='addok')addOk();
+  else if(a==='deltype'){const t=S.types[+b.dataset.i];if(!t)return;if(!arm(b,'Löschen?'))return;S.types.splice(+b.dataset.i,1);putPlaces();typesBox()}
+  else if(a==='delsub'){const t=S.types[+b.dataset.i];if(!t)return;t.s.splice(+b.dataset.j,1);putPlaces();typesBox()}
+  else if(a==='mtadd'){const v=$('#mt-in').value.trim().slice(0,40),to=$('#mt-to').value;if(!v)return;const eq=x=>x.toLowerCase()===v.toLowerCase();
+    if(to===''){if(!S.types.some(t=>eq(t.n)))S.types.push({n:v,s:[]})}else{const t=S.types[+to];if(t&&!t.s.some(eq))t.s.push(v)}putPlaces();typesBox();toast('„'+v+'“ hinzugefügt')}
   else if(a==='cnt'){pf.n=Math.max(1,Math.min(50,pf.n+ +b.dataset.d));$('#pf-n').textContent=pf.n}
   else if(a==='pickarea'){const ar=b.dataset.area;pf.areaId=pf.areaId===ar&&ar?'':ar;pfUnit()}
   else if(a==='plk'){const old=KINDS[plf.kind].a;plf.kind=v;
     if(!plf.id&&!plf.touched)plf.areas=defAreas(v);else plf.areas.forEach(x=>{const m=x.name.match(new RegExp('^'+old+' (\\d+)$'));if(m)x.name=KINDS[v].a+' '+m[1]});
     b.parentNode.querySelectorAll('.kind').forEach(c=>c.setAttribute('aria-pressed',c===b));$('#pl-n').placeholder=KINDS[v].ph;plAreas()}
-  else if(a==='plc'){plf.touched=true;if(+b.dataset.d>0){if(plf.areas.length<24)plf.areas.push({id:nid(),name:KINDS[plf.kind].a+' '+(plf.areas.length+1)})}else plf.areas.pop();plAreas()}
+  else if(a==='plc'){plf.touched=true;const t=b.dataset.t||'',same=plf.areas.filter(x=>!t||(x.type||'regal')===t);
+    if(+b.dataset.d>0){if(plf.areas.length<24)plf.areas.push(Object.assign({id:nid(),name:(t==='box'?'Box':KINDS[plf.kind].a)+' '+(same.length+1)},t?{type:t}:{}))}
+    else if(same.length)plf.areas.splice(plf.areas.lastIndexOf(same[same.length-1]),1);plAreas()}
   else if(a==='plx'){plf.touched=true;plf.areas.splice(+b.dataset.i,1);plAreas()}
   else if(a==='pldel'){const n=S.packs.filter(p=>p.placeId===plf.id).length;if(!arm(b,n?`Wirklich löschen? ${n} Packungen werden „ohne Lagerort“`:'Wirklich löschen?'))return;
     S.places=S.places.filter(x=>x.id!==plf.id);S.packs.forEach(p=>{if(p.placeId===plf.id){p.placeId='';p.areaId='';putPack(p)}});putPlaces();closeSheet();render();toast('Lagerort gelöscht')}
@@ -467,11 +548,11 @@ document.addEventListener('click',e=>{
   else if(a==='import'){let j;try{j=JSON.parse($('#imp').value)}catch(x){return toast('Das ist keine gültige Sicherung')}
     if(!j||!Array.isArray(j.places)||!Array.isArray(j.packs))return toast('Das ist keine gültige Sicherung');
     if(!arm(b,'Wirklich alles ersetzen?'))return;
-    const places=j.places.filter(x=>x&&okId(x.id)).map(x=>({id:x.id,kind:KINDS[x.kind]?x.kind:'ort',name:sStr(x.name,60)||'Lagerort',areas:(Array.isArray(x.areas)?x.areas:[]).filter(a=>a&&okId(a.id)).slice(0,24).map(a=>({id:a.id,name:sStr(a.name,40)||'Fach'}))}));
-    const packs=j.packs.filter(x=>x&&typeof x==='object').slice(0,5000).map(x=>({id:okId(x.id)?x.id:nid(),created:+x.created||Date.now(),animal:ANIMALS.includes(x.animal)?x.animal:'Sonstiges',animalOther:sStr(x.animalOther,60)||(ANIMALS.includes(x.animal)?'':sStr(x.animal,60)),cut:sStr(x.cut,60),proc:sStr(x.proc,40),weight:Math.max(0,Math.round(+x.weight||0)),date:/^\d{4}-\d{2}-\d{2}$/.test(x.date)?x.date:'',placeId:sStr(x.placeId,60),areaId:sStr(x.areaId,60),note:sStr(x.note,300),updated:Date.now()}));
-    replaceAll({places,packs});closeSheet();toast('Sicherung wiederhergestellt')}
+    const places=j.places.filter(x=>x&&okId(x.id)).map(x=>({id:x.id,kind:KINDS[x.kind]?x.kind:'ort',name:sStr(x.name,60)||'Lagerort',areas:(Array.isArray(x.areas)?x.areas:[]).filter(a=>a&&okId(a.id)).slice(0,24).map(a=>Object.assign({id:a.id,name:sStr(a.name,40)||'Fach'},a.type==='box'?{type:'box'}:x.kind==='kammer'?{type:'regal'}:{}))}));
+    const packs=j.packs.filter(x=>x&&typeof x==='object').slice(0,5000).map(x=>({id:okId(x.id)?x.id:nid(),created:+x.created||Date.now(),animal:ANIMALS.includes(x.animal)?x.animal:'Sonstiges',animalOther:sStr(x.animalOther,60)||(ANIMALS.includes(x.animal)?'':sStr(x.animal,60)),cut:sStr(x.cut,60),proc:sStr(x.proc,40),procSub:sStr(x.procSub,40),weight:Math.max(0,Math.round(+x.weight||0)),date:/^\d{4}-\d{2}-\d{2}$/.test(x.date)?x.date:'',placeId:sStr(x.placeId,60),areaId:sStr(x.areaId,60),note:sStr(x.note,300),updated:Date.now()}));
+    replaceAll({places,packs,types:cleanTypes(j.types)||clone(S.types)});closeSheet();toast('Sicherung wiederhergestellt')}
   else if(a==='exportfile')exportFile();
-  else if(a==='wipe'){if(!arm(b,'Wirklich alles löschen?'))return;replaceAll({places:[],packs:[]});closeSheet();toast('Alle Daten gelöscht')}
+  else if(a==='wipe'){if(!arm(b,'Wirklich alles löschen?'))return;replaceAll({places:[],packs:[],types:clone(DEF_TYPES)});closeSheet();toast('Alle Daten gelöscht')}
 });
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='pform')savePack();else if(e.target.id==='plform')savePlace()});
 document.addEventListener('input',e=>{const t=e.target;
@@ -485,7 +566,7 @@ document.addEventListener('change',e=>{const t=e.target;
   else if(t.id==='pf-pl'){pf.placeId=t.value;const pl=place(t.value);pf.areaId='';pfUnit();if(pl&&pl.areas.length)$('#pf-unit').scrollIntoView({block:'nearest',behavior:'smooth'})}
 });
 document.addEventListener('change',e=>{if(e.target.id!=='impfile'||!e.target.files[0])return;const r=new FileReader();r.onload=()=>{$('#imp').value=String(r.result||'');toast('Datei geladen – jetzt „Importieren“ tippen')};r.readAsText(e.target.files[0])});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ctx)closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nt-in'){e.preventDefault();addOk()}else if(e.key==='Enter'&&e.target.id==='mt-in'){e.preventDefault();$('[data-act=mtadd]').click()}else if(e.key==='Escape'&&ctx)closeSheet()});
 function go(){const t=location.hash==='#lager'?'lager':'vorrat';$('#v-vorrat').hidden=t!=='vorrat';$('#v-lager').hidden=t!=='lager';$('#t-vorrat').classList.toggle('on',t==='vorrat');$('#t-lager').classList.toggle('on',t==='lager');window.scrollTo(0,0)}
 window.addEventListener('hashchange',go);
 window.appBack=()=>{if(ctx){closeSheet();return true}if(location.hash==='#lager'){location.hash='#vorrat';return true}return false};

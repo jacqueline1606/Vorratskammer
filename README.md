@@ -2,7 +2,7 @@
 
 App für Jäger, um die eigenen Wildfleisch-Vorräte zu verwalten: Packungen mit Tierart, Teilstück, Verarbeitung (ausgelöst, mit Knochen, Wurst, Schinken …), Gewicht und Einfrierdatum erfassen und jeder Packung einen Lagerplatz zuweisen.
 
-Lagerplätze sind entweder frei benannte Orte oder gezeichnete Tiefkühlschränke, Tiefkühltruhen und Tiefkühlkammern mit eigenen Bereichen (Schubladen, Körbe, Regale). Die Übersicht zeigt den Gesamtvorrat nach Tierart, die Suche findet jede Packung – ein Tipp zeigt genau, in welcher Schublade sie liegt.
+Lagerplätze sind entweder frei benannte Orte oder gezeichnete Tiefkühlschränke, Tiefkühltruhen und Tiefkühlkammern mit eigenen Bereichen (Schubladen, Körbe). Kühlkammern werden als Draufsicht gezeigt: Regale an den Wänden, Boxen in der Mitte, oben die Tür. Warenarten (Wurst, Schinken …) lassen sich selbst anlegen und in Sorten unterteilen, z. B. Wurst → Salsiccia, Bratwurst. Die Übersicht zeigt den Gesamtvorrat nach Tierart, die Suche findet jede Packung – ein Tipp zeigt genau, in welcher Schublade sie liegt.
 
 ## APK herunterladen (Android)
 
