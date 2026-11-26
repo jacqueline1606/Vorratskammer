@@ -1,0 +1,45 @@
+# Wildvorrat – Fleischvorräte im Griff
+
+App für Jäger, um die eigenen Wildfleisch-Vorräte zu verwalten: Packungen mit Tierart, Teilstück, Verarbeitung (ausgelöst, mit Knochen, Wurst, Schinken …), Gewicht und Einfrierdatum erfassen und jeder Packung einen Lagerplatz zuweisen.
+
+Lagerplätze sind entweder frei benannte Orte oder gezeichnete Tiefkühlschränke, Tiefkühltruhen und Tiefkühlkammern mit eigenen Bereichen (Schubladen, Körbe, Regale). Die Übersicht zeigt den Gesamtvorrat nach Tierart, die Suche findet jede Packung – ein Tipp zeigt genau, in welcher Schublade sie liegt.
+
+## APK herunterladen (Android)
+
+Bei jedem Push auf `main` baut GitHub Actions automatisch eine neue APK:
+
+- **Releases** (rechte Seitenleiste im Repo) → neueste Version → `Wildvorrat-1.0.X.apk`
+- oder **Actions** → „APK bauen“ → letzter Lauf → Artefakt
+
+Auf dem Handy die APK öffnen und „Installation aus unbekannten Quellen“ für den Browser bzw. Dateimanager erlauben. Neue Versionen lassen sich direkt über die alte installieren – die Daten bleiben erhalten.
+
+## iPhone (Web-App)
+
+Die App läuft auf dem iPhone als Web-App aus `web/`, veröffentlicht über GitHub Pages:
+**https://jacqueline1606.github.io/Vorratskammer/**
+
+1. Adresse in **Safari** öffnen
+2. Teilen-Symbol → **„Zum Home-Bildschirm“**
+3. App über das neue Symbol starten
+
+Die Web-App funktioniert nach dem ersten Öffnen auch ohne Empfang (z. B. im Keller). Bei jeder Änderung in `web/` wird die Seite automatisch neu veröffentlicht (Workflow „Web-App veröffentlichen“).
+
+## Daten & Sicherung
+
+Alle Daten werden **nur auf dem jeweiligen Gerät** gespeichert (kein Server, kein Konto). Android-App und iPhone-Web-App haben daher getrennte Bestände. Über das Datenbank-Symbol oben rechts lässt sich eine Sicherung kopieren bzw. als Datei speichern und auf einem anderen Gerät wieder einspielen.
+
+## Aufbau
+
+| Pfad | Inhalt |
+|---|---|
+| `web/index.html` | Die eigentliche App (HTML/JS), läuft auch im Browser über https |
+| `web/sw.js` | Offline-Zwischenspeicher für die Web-App |
+| `app/` | Android-Hülle (WebView), lädt `web/` als App-Inhalt |
+| `.github/workflows/build-apk.yml` | Baut die APK und erstellt ein Release |
+| `.github/workflows/pages.yml` | Veröffentlicht `web/` auf GitHub Pages |
+
+Änderungen an der App macht man in `web/index.html` – nach dem Push entsteht automatisch eine neue APK.
+
+## Hinweis zur Signatur
+
+Die APK wird mit einem festen Debug-Schlüssel (`app/debug.keystore`, Passwort `android`) signiert, damit Updates ohne Deinstallation möglich sind. Für eine Veröffentlichung im Play Store wäre ein eigener, geheimer Schlüssel nötig.
