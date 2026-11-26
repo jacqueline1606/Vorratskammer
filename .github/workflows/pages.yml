@@ -23,6 +23,16 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Firebase-SDK für Offline-Betrieb einbinden
+        run: |
+          V=12.11.0
+          mkdir -p web/fb
+          for f in firebase-app.js firebase-auth.js firebase-firestore.js; do
+            curl -fsSL "https://www.gstatic.com/firebasejs/$V/$f" -o "web/fb/$f"
+          done
+          sed -i "s#https://www.gstatic.com/firebasejs/$V/#./#g" web/fb/*.js
+          ls -la web/fb
+
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

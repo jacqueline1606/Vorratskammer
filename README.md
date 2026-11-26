@@ -24,9 +24,20 @@ Die App läuft auf dem iPhone als Web-App aus `web/`, veröffentlicht über GitH
 
 Die Web-App funktioniert nach dem ersten Öffnen auch ohne Empfang (z. B. im Keller). Bei jeder Änderung in `web/` wird die Seite automatisch neu veröffentlicht (Workflow „Web-App veröffentlichen“).
 
-## Daten & Sicherung
+## Konto & gemeinsame Lagerorte
 
-Alle Daten werden **nur auf dem jeweiligen Gerät** gespeichert (kein Server, kein Konto). Android-App und iPhone-Web-App haben daher getrennte Bestände. Über das Datenbank-Symbol oben rechts lässt sich eine Sicherung kopieren bzw. als Datei speichern und auf einem anderen Gerät wieder einspielen.
+Mit einem Konto (E-Mail + Passwort) sind die Daten auf allen Geräten gleich – Android und iPhone. Gespeichert wird in Firebase (Projekt `vorratskammer-5f669`, Standort Frankfurt); die App funktioniert auch ohne Empfang und gleicht später ab.
+
+- **Lagerort teilen:** Lager → beim Lagerort auf „Teilen“ → „Einladungscode erstellen“. Der Code ist 7 Tage gültig.
+- **Beitreten:** Lager → „Mit Code beitreten“ → Code eingeben.
+- Alle Mitglieder sehen und ändern die Packungen im geteilten Lagerort. Der Besitzer kann Mitglieder entfernen, jedes Mitglied kann selbst austreten.
+- Ohne Konto bleiben die Daten nur auf dem Gerät. Beim ersten Anmelden werden sie ins Konto übernommen.
+
+Die Zugriffsregeln stehen in `firestore.rules` und müssen in der Firebase-Konsole unter Firestore → Regeln eingefügt werden.
+
+## Sicherung
+
+Über das Datenbank-Symbol oben rechts lässt sich eine Sicherung kopieren bzw. als Datei speichern und wieder einspielen.
 
 ## Aufbau
 
@@ -34,6 +45,8 @@ Alle Daten werden **nur auf dem jeweiligen Gerät** gespeichert (kein Server, ke
 |---|---|
 | `web/index.html` | Die eigentliche App (HTML/JS), läuft auch im Browser über https |
 | `web/sw.js` | Offline-Zwischenspeicher für die Web-App |
+| `firestore.rules` | Zugriffsregeln für Firebase (in der Konsole einfügen) |
+| `web/fb/` | Firebase-SDK, wird beim Build automatisch geladen (nicht im Repo) |
 | `app/` | Android-Hülle (WebView), lädt `web/` als App-Inhalt |
 | `.github/workflows/build-apk.yml` | Baut die APK und erstellt ein Release |
 | `.github/workflows/pages.yml` | Veröffentlicht `web/` auf GitHub Pages |

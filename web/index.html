@@ -138,6 +138,9 @@ textarea{min-height:110px;font-size:14px;font-family:ui-monospace,monospace}
 .ar.bx{min-height:60px;border:2px dashed color-mix(in srgb,var(--loden2) 60%,transparent);border-radius:10px}
 .ar.rg.hit,.ar.rg.sel{background:color-mix(in srgb,var(--acc) 24%,var(--frost))}
 .ar.rg.sel{background:var(--frost2)}
+.code{font-family:"Barlow Condensed",sans-serif;font-size:44px;font-weight:700;letter-spacing:.18em;text-align:center;background:var(--bg);border:2px dashed var(--acc);border-radius:14px;padding:6px;margin-top:10px}
+.mlist{display:grid;gap:6px;margin:8px 0}.mrow{display:flex;align-items:center;gap:8px;justify-content:space-between;background:var(--bg);border-radius:10px;padding:6px 10px;min-height:44px}.mrow small{color:var(--mute)}
+.badge{display:inline-block;font-size:12px;font-weight:600;background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--warn);border-radius:99px;padding:1px 8px;margin-left:4px;vertical-align:2px}
 .grp{display:grid;gap:6px;margin-bottom:12px}.grph{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .sub2{margin-top:10px;display:grid;gap:7px}.l2{font-size:14px;font-weight:600;color:var(--mute)}
 .chip.add{border-style:dashed;color:var(--mute)}
@@ -225,6 +228,7 @@ h3.sec{font-size:22px;margin:20px 0 8px}
   <div class="hero slim"><div class="wrap">
     <div class="grow"><h2>Lagerorte</h2><p>Tippe auf eine Schublade, einen Korb oder ein Regal, um den Inhalt zu sehen.</p></div>
     <button class="btn" data-act="newplace"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Lagerort anlegen</button>
+    <button class="btn sec" data-act="join" id="joinbtn" hidden>Mit Code beitreten</button>
   </div></div>
   <div class="wrap pad"><div class="places" id="places"></div></div>
 </section>
@@ -269,6 +273,8 @@ function locText(p){const[pid,aid]=loc(p);const pl=place(pid);if(!pl)return'Ohne
 const hay=p=>{const pl=place(loc(p)[0]);return[aName(p),p.animal,p.cut,p.proc,p.procSub,p.note,locText(p),pl?KINDS[pl.kind].l:'',fmtD(p.date)].join(' ').toLowerCase()};
 
 /* ---------- Speicher ---------- */
+const inApp=location.host==='appassets.androidplatform.net';
+const sandboxed=(()=>{try{return window.top!==window.self}catch(e){return true}})();
 let S={places:[],packs:[],types:clone(DEF_TYPES)},mode='local',base=null,packsCol=null;
 const LS='wildvorrat.v1',PREF='wildvorrat.pref';
 try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&Array.isArray(j.packs))S={places:Array.isArray(j.places)?j.places:[],packs:j.packs,types:cleanTypes(j.types)||clone(DEF_TYPES)}}catch(e){}
@@ -277,15 +283,85 @@ const savePref=()=>{try{localStorage.setItem(PREF,JSON.stringify(pref))}catch(e)
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast('Lokales Speichern nicht möglich')}};
 const chains={};
 function q(key,fn){const p=(chains[key]||Promise.resolve()).then(fn).catch(fail);chains[key]=p;return p}
-function fail(e){const c=e&&e.code;toast(c==='quota_exceeded'?'Speicher voll – bitte alte Einträge löschen.':'Speichern fehlgeschlagen'+(c?' ('+c+')':''));if(c==='revoked'){mode='local';status('err')}}
-function putPack(p){if(mode==='db'){const b=clone(p);delete b.id;q(p.id,()=>packsCol.doc(p.id).set(b))}else saveLocal()}
-function delPack(id){if(mode==='db')q(id,()=>packsCol.doc(id).delete());else saveLocal()}
-function putPlaces(){if(mode==='db'){const b={places:clone(S.places),types:clone(S.types),v:1};q('_places',()=>base.set(b))}else saveLocal()}
-function status(k){const m={local:['ok','Lokal'],sync:['','Verbinde …'],ok:['ok','Synchronisiert'],slow:['warn','Offline'],err:['warn','Nicht synchronisiert']}[k];const el=$('#st');el.className='pill '+m[0];el.lastElementChild.textContent=m[1]}
+function fail(e){const c=e&&e.code;if(c==='permission-denied')return toast('Keine Berechtigung – bist du noch Mitglied dieses Lagerorts?');toast(c==='quota_exceeded'?'Speicher voll – bitte alte Einträge löschen.':'Speichern fehlgeschlagen'+(c?' ('+c+')':''));if(c==='revoked'){mode='local';status('err')}}
+/* Firebase (geteilte Lagerorte) */
+const FB_CFG={apiKey:"AIzaSyAL4tC2ZAjx8UJ_7J3UR_BdjzQ6c9j4lJg",authDomain:"vorratskammer-5f669.firebaseapp.com",projectId:"vorratskammer-5f669",storageBucket:"vorratskammer-5f669.firebasestorage.app",messagingSenderId:"601117750877",appId:"1:601117750877:web:c8d2e72ac79a2033d7ffb4"};
+const FB_V='12.11.0';
+let F=null,FA=null,FS=null,me=null;
+const home={},ownerOf={};let synced={},typesJson='';
+const packRef=(pid,id)=>pid?F.doc(FS,'places',pid,'packs',id):F.doc(FS,'users',me.uid,'packs',id);
+const isShared=pl=>!!(pl&&pl.members&&pl.members.length>1);
+const iOwn=pl=>mode!=='fb'||!pl||!pl.owner||pl.owner===me.uid;
+function putPack(p){
+  if(mode==='db'){const b=clone(p);delete b.id;q(p.id,()=>packsCol.doc(p.id).set(b));return}
+  if(mode!=='fb')return saveLocal();
+  const pid=place(p.placeId)?p.placeId:'',b=clone(p);delete b.id;b.placeId=pid;if(pid&&!b.by)b.by=me.email||'';
+  const dep=pid?chains['pl'+pid]:null;
+  q(p.id,async()=>{if(dep)await dep;const old=home[p.id];if(old!==undefined&&old!==pid)await F.deleteDoc(packRef(old,p.id));await F.setDoc(packRef(pid,p.id),b);home[p.id]=pid});
+}
+function delPack(id){
+  if(mode==='db')return q(id,()=>packsCol.doc(id).delete());
+  if(mode!=='fb')return saveLocal();
+  q(id,()=>F.deleteDoc(packRef(home[id]||'',id)));
+}
+const plJson=pl=>JSON.stringify({name:pl.name,kind:pl.kind,areas:pl.areas});
+function putPlaces(){
+  if(mode==='db'){const b={places:clone(S.places),types:clone(S.types),v:1};q('_places',()=>base.set(b));return}
+  if(mode!=='fb')return saveLocal();
+  const now={};
+  S.places.forEach(pl=>{now[pl.id]=1;const j=plJson(pl);
+    if(!(pl.id in synced)){synced[pl.id]=j;ownerOf[pl.id]=me.uid;
+      Object.assign(pl,{owner:me.uid,members:[me.uid],memberNames:{[me.uid]:me.email||''}});
+      const d={name:pl.name,kind:pl.kind,areas:clone(pl.areas),owner:me.uid,members:[me.uid],memberNames:{[me.uid]:me.email||''},created:Date.now()};
+      q('pl'+pl.id,()=>F.setDoc(F.doc(FS,'places',pl.id),d))}
+    else if(synced[pl.id]!==j){synced[pl.id]=j;const d={name:pl.name,kind:pl.kind,areas:clone(pl.areas),updated:Date.now()};q('pl'+pl.id,()=>F.updateDoc(F.doc(FS,'places',pl.id),d))}});
+  Object.keys(synced).forEach(pid=>{if(now[pid])return;delete synced[pid];const pend=Object.values(chains);
+    if(ownerOf[pid]===me.uid)q('pl'+pid,async()=>{await Promise.allSettled(pend);await F.deleteDoc(F.doc(FS,'places',pid))});
+    else q('pl'+pid,async()=>{await Promise.allSettled(pend);await F.updateDoc(F.doc(FS,'places',pid),{members:F.arrayRemove(me.uid),['memberNames.'+me.uid]:F.deleteField()})})});
+  const tj=JSON.stringify(S.types);if(tj!==typesJson){typesJson=tj;const t=clone(S.types);q('types',()=>F.setDoc(F.doc(FS,'users',me.uid),{types:t,email:me.email||''},{merge:true}))}
+}
+function status(k){const m={local:['ok','Lokal'],cloud:['ok','Synchronisiert'],sync:['','Verbinde …'],ok:['ok','Synchronisiert'],slow:['warn','Offline'],err:['warn','Nicht synchronisiert']}[k];const el=$('#st');el.className='pill '+m[0];el.lastElementChild.textContent=m[1]}
 
+let fbFirst={places:false,own:false},placeUnsubs={},packsBy={},ownPacks=[];
+function rebuild(){S.packs=[...ownPacks,...Object.values(packsBy).flat()];render()}
+async function loadFb(){
+  const imp=async n=>{try{return await import('./fb/'+n)}catch(e){return await import('https://www.gstatic.com/firebasejs/'+FB_V+'/'+n)}};
+  const[A,Au,Fs]=await Promise.all([imp('firebase-app.js'),imp('firebase-auth.js'),imp('firebase-firestore.js')]);
+  F=Object.assign({},Au,Fs);const app=A.initializeApp(FB_CFG);FA=Au.getAuth(app);
+  try{FS=Fs.initializeFirestore(app,{localCache:Fs.persistentLocalCache({tabManager:Fs.persistentSingleTabManager()})})}catch(e){FS=Fs.getFirestore(app)}
+  Au.onAuthStateChanged(FA,u=>{
+    if(u){if(me&&me.uid===u.uid)return;if(me)return location.reload();me=u;pref.fbUser=true;savePref();mode='fb';status('sync');connectFb();if(ctx&&ctx.t==='login')closeSheet()}
+    else{if(me)return location.reload();mode='local';status('local');render();if(!pref.skipLogin&&!ctx)loginSheet()}
+  });
+}
+function connectFb(){
+  S={places:[],packs:[],types:S.types};render();
+  const slow=setTimeout(()=>status('slow'),10000);
+  F.onSnapshot(F.doc(FS,'users',me.uid),s=>{const t=s.exists()&&cleanTypes((s.data()||{}).types);if(t&&t.length){S.types=t;typesJson=JSON.stringify(t);render()}},()=>{});
+  F.onSnapshot(F.collection(FS,'users',me.uid,'packs'),s=>{ownPacks=s.docs.map(d=>{home[d.id]='';return Object.assign(clone(d.data()),{id:d.id,placeId:''})});if(!s.metadata.fromCache)fbFirst.own=true;migrate();rebuild()},()=>status('err'));
+  F.onSnapshot(F.query(F.collection(FS,'places'),F.where('members','array-contains',me.uid)),{includeMetadataChanges:true},s=>{
+    clearTimeout(slow);status(s.metadata.fromCache?'slow':'cloud');
+    const list=s.docs.map(d=>Object.assign(clone(d.data()),{id:d.id})).sort((a,b)=>(a.created||0)-(b.created||0));
+    S.places=list.map(x=>({id:x.id,kind:KINDS[x.kind]?x.kind:'ort',name:x.name||'Lagerort',areas:Array.isArray(x.areas)?x.areas:[],owner:x.owner,members:Array.isArray(x.members)?x.members:[],memberNames:x.memberNames||{}}));
+    synced={};S.places.forEach(pl=>{synced[pl.id]=plJson(pl);ownerOf[pl.id]=pl.owner});
+    S.places.forEach(pl=>{if(placeUnsubs[pl.id])return;
+      placeUnsubs[pl.id]=F.onSnapshot(F.collection(FS,'places',pl.id,'packs'),ps=>{packsBy[pl.id]=ps.docs.map(d=>{home[d.id]=pl.id;return Object.assign(clone(d.data()),{id:d.id,placeId:pl.id})});rebuild()},()=>{delete packsBy[pl.id];rebuild()})});
+    Object.keys(placeUnsubs).forEach(pid=>{if(!S.places.some(p=>p.id===pid)){placeUnsubs[pid]();delete placeUnsubs[pid];delete packsBy[pid]}});
+    if(!s.metadata.fromCache)fbFirst.places=true;migrate();rebuild();
+  },()=>status('err'));
+}
+function migrate(){
+  if(!fbFirst.places||!fbFirst.own||(pref.mig||{})[me.uid])return;
+  pref.mig=Object.assign(pref.mig||{},{[me.uid]:1});savePref();
+  let localData={places:[],packs:[],types:S.types};try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&Array.isArray(j.packs))localData={places:Array.isArray(j.places)?j.places:[],packs:j.packs,types:cleanTypes(j.types)||S.types}}catch(e){}
+  if(S.places.length||ownPacks.length||!(localData.places.length||localData.packs.length))return;
+  S.types=localData.types;localData.places.forEach(pl=>S.places.push({id:pl.id,kind:pl.kind,name:pl.name,areas:pl.areas}));putPlaces();
+  localData.packs.forEach(p=>{S.packs.push(p);putPack(p)});render();toast('Daten dieses Geräts in dein Konto übernommen');
+  try{localStorage.setItem(LS+'.uebernommen',localStorage.getItem(LS));localStorage.removeItem(LS)}catch(e){}
+}
 (async()=>{
   try{
-    if(!window.claude||typeof claude.use!=='function'){status('local');return}
+    if(!window.claude||typeof claude.use!=='function'||!sandboxed){try{await loadFb()}catch(e){status('local');if(pref.fbUser)toast('Online-Speicher nicht erreichbar – Änderungen bleiben auf diesem Gerät')}return}
     const[d,u]=await Promise.all([claude.use('db'),claude.use('user')]);
     const id=d&&u?await u.id():null;
     if(!id){status('local');return}
@@ -350,13 +426,13 @@ function unitHTML(pl,o={}){
 function renderLager(){
   const c=areaCounts();
   let h=S.places.map(pl=>{const t=c[pl.id+'|*'],loose=pl.areas.length&&c[pl.id+'|'];
-    return `<article class="place"><header><div><h3>${esc(pl.name)}</h3><small>${KINDS[pl.kind].l}${pl.areas.length?' · '+pl.areas.length+' Bereiche':''} · ${t?t.n:0} Pack. · ${fmtKg(t?t.g:0)}</small></div><button class="btn sec sm" data-act="editplace" data-id="${esc(pl.id)}">Bearbeiten</button></header>${unitHTML(pl,{counts:c})}${loose?`<button class="nobin" data-act="area" data-place="${esc(pl.id)}" data-area="">${loose.n} ${loose.n===1?'Packung':'Packungen'} ohne Bereich</button>`:''}</article>`}).join('');
+    return `<article class="place"><header><div><h3>${esc(pl.name)}${isShared(pl)?`<span class="badge">geteilt · ${pl.members.length}</span>`:''}</h3><small>${KINDS[pl.kind].l}${pl.areas.length?' · '+pl.areas.length+' Bereiche':''} · ${t?t.n:0} Pack. · ${fmtKg(t?t.g:0)}</small></div><span class="acts" style="margin:0;gap:6px;flex-wrap:nowrap">${mode==='fb'?`<button class="btn sec sm" data-act="shareplace" data-id="${esc(pl.id)}">Teilen</button>`:''}<button class="btn sec sm" data-act="editplace" data-id="${esc(pl.id)}">Bearbeiten</button></span></header>${unitHTML(pl,{counts:c})}${loose?`<button class="nobin" data-act="area" data-place="${esc(pl.id)}" data-area="">${loose.n} ${loose.n===1?'Packung':'Packungen'} ohne Bereich</button>`:''}</article>`}).join('');
   const un=c['|*'];
   if(un)h+=`<article class="place"><header><div><h3>Ohne Lagerort</h3><small>${un.n} Pack. · ${fmtKg(un.g)}</small></div></header><button class="btn sec" style="width:100%" data-act="area" data-place="" data-area="">Packungen anzeigen und zuordnen</button></article>`;
   if(!S.places.length)h=`<div class="empty" style="grid-column:1/-1"><h3>Noch kein Lagerort</h3><p class="hint">Lege einen Tiefkühlschrank, eine Truhe, eine Kammer oder einen beliebigen Ort an – mit so vielen Schubladen, Körben oder Regalen, wie du brauchst.</p><div class="acts"><button class="btn" data-act="newplace">Lagerort anlegen</button>${S.packs.length?'':'<button class="btn sec" data-act="sample">Beispiel ansehen</button>'}</div></div>`+h;
   $('#places').innerHTML=h;
 }
-function render(){renderVorrat();renderLager();refreshSheet()}
+function render(){renderVorrat();renderLager();const jb=$('#joinbtn');if(jb)jb.hidden=!F;refreshSheet()}
 
 /* ---------- Sheet ---------- */
 let ctx=null;
@@ -369,6 +445,7 @@ function showPack(id,keep){
   openSheet(head(`<span class="dot lg" style="background:${COL[p.animal]||COL.Sonstiges}"></span><h2>${esc(aName(p))}${p.cut?' · '+esc(p.cut):''}</h2>`)+
   `<div class="facts"><div><span>Gewicht</span><b>${fmtW(p.weight)}</b></div><div><span>Warenart</span><b>${esc(procLabel(p)||'–')}</b></div><div><span>Eingefroren</span><b>${p.date?fmtD(p.date):'–'}</b>${old?'<em class="old">über 1 Jahr</em>':''}</div></div>
   ${p.note?`<p class="note">${esc(p.note)}</p>`:''}
+  ${p.by&&isShared(pl)?`<p class="hint">Erfasst von ${esc(p.by)}</p>`:''}
   <h3 class="sec">Hier liegt die Packung</h3><p class="where">${PIN}<b>${esc(locText(p))}</b></p>
   ${pl?`<div class="unitwrap">${unitHTML(pl,{hit:aid,counts:areaCounts()})}</div>`:'<p class="hint">Dieser Packung ist noch kein Lagerort zugewiesen. Über „Bearbeiten“ kannst du ihn festlegen.</p>'}
   <div class="acts"><button class="btn" data-act="take" data-id="${esc(p.id)}">Entnommen</button><button class="btn sec" data-act="editpack" data-id="${esc(p.id)}">Bearbeiten / Umlagern</button><button class="btn sec" data-act="dup" data-id="${esc(p.id)}">Duplizieren</button></div>`,{t:'pack',id});
@@ -443,7 +520,7 @@ function placeForm(pl){
   <div class="f"><span class="l">Bereiche <small id="pl-hint"></small></span><div id="pl-areas"></div></div>
   <div class="f"><span class="l">Vorschau</span><div id="pl-prev"></div></div>
   <p class="err" id="pl-err"></p>
-  <div class="acts"><button class="btn" type="submit">Speichern</button>${plf.id?'<button type="button" class="btn dang" data-act="pldel">Lagerort löschen</button>':''}</div></form>`,{t:'plf'});
+  <div class="acts"><button class="btn" type="submit">Speichern</button>${plf.id?`<button type="button" class="btn dang" data-act="pldel">${iOwn(plf)?'Lagerort löschen':'Lagerort verlassen'}</button>`:''}</div></form>${plf.id?shareBox(place(plf.id)):''}`,{t:'plf'});
   plAreas();
 }
 const stepper=(t,n,lab)=>`<div class="step"><button type="button" data-act="plc" data-t="${t}" data-d="-1" aria-label="${lab} entfernen">−</button><output>${n}</output><button type="button" data-act="plc" data-t="${t}" data-d="1" aria-label="${lab} hinzufügen">+</button></div>`;
@@ -459,7 +536,7 @@ function plPrev(){$('#pl-prev').innerHTML=unitHTML({id:'_',kind:plf.kind,areas:p
 function savePlace(){
   const name=$('#pl-n').value.trim();if(!name){$('#pl-err').textContent='Bitte gib dem Lagerort einen Namen.';$('#pl-n').focus();return}
   const pl={id:plf.id||nid(),kind:plf.kind,name,areas:plf.areas.map((a,i)=>Object.assign({id:a.id,name:a.name.trim()||KINDS[plf.kind].a+' '+(i+1)},plf.kind==='kammer'?{type:a.type==='box'?'box':'regal'}:{}))};
-  if(plf.id){const i=S.places.findIndex(x=>x.id===plf.id);S.places[i]=pl;S.packs.forEach(p=>{if(p.placeId===pl.id&&p.areaId&&!pl.areas.some(a=>a.id===p.areaId)){p.areaId='';putPack(p)}})}
+  if(plf.id){const i=S.places.findIndex(x=>x.id===plf.id);S.places[i]=Object.assign({},S.places[i],pl);S.packs.forEach(p=>{if(p.placeId===pl.id&&p.areaId&&!pl.areas.some(a=>a.id===p.areaId)){p.areaId='';putPack(p)}})}
   else S.places.push(pl);
   putPlaces();closeSheet();render();location.hash='#lager';toast(plf.id?'Lagerort gespeichert':'Lagerort angelegt');
 }
@@ -467,8 +544,6 @@ function savePlace(){
 /* ---------- Daten / Sicherung ---------- */
 const sStr=(v,n)=>typeof v==='string'?v.slice(0,n):'';
 const okId=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,60}$/.test(v);
-const inApp=location.host==='appassets.androidplatform.net';
-const sandboxed=(()=>{try{return window.top!==window.self}catch(e){return true}})();
 const canFile=()=>!inApp&&!sandboxed;
 const backupText=()=>JSON.stringify({app:'wildvorrat',v:2,exported:new Date().toISOString(),places:S.places,packs:S.packs,types:S.types});
 async function exportFile(){const name='wildvorrat-sicherung-'+today()+'.json',blob=new Blob([backupText()],{type:'application/json'});
@@ -476,7 +551,8 @@ async function exportFile(){const name='wildvorrat-sicherung-'+today()+'.json',b
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Sicherung gespeichert')}
 function dataSheet(){
   openSheet(head('<h2>Daten & App</h2>')+`
-  <div class="box2"><h3>Speicherung</h3><p>${mode==='db'?'Deine Daten liegen privat in deinem Claude-Konto und sind auf jedem Gerät da, auf dem du angemeldet bist.':'Deine Daten liegen nur auf diesem Gerät – sie werden nicht ins Internet übertragen. Mach ab und zu eine Sicherung und bewahre sie auf (z. B. per Mail an dich selbst).'}</p></div>
+  ${F?`<div class="box2"><h3>Konto</h3>${me?`<p>Angemeldet als <b>${esc(me.email||'')}</b>. Deine Vorräte sind auf allen Geräten gleich, auf denen du angemeldet bist.</p><div class="acts"><button class="btn sec sm" data-act="logout">Abmelden</button></div>`:`<p>Nicht angemeldet. Mit Konto: gleiche Daten auf allen Geräten und Lagerorte mit anderen teilen.</p><div class="acts"><button class="btn sm" data-act="login">Anmelden / Konto erstellen</button></div>`}</div>`:''}
+  <div class="box2"><h3>Speicherung</h3><p>${mode==='fb'?'Online gespeichert (Firebase, Frankfurt) und zusätzlich auf diesem Gerät – funktioniert auch ohne Empfang und gleicht später ab.':mode==='db'?'Deine Daten liegen privat in deinem Claude-Konto und sind auf jedem Gerät da, auf dem du angemeldet bist.':'Deine Daten liegen nur auf diesem Gerät – sie werden nicht ins Internet übertragen. Mach ab und zu eine Sicherung und bewahre sie auf (z. B. per Mail an dich selbst).'}</p></div>
   ${inApp?'':`<div class="box2"><h3>Als App auf den Startbildschirm</h3><p><b>iPhone / iPad (Safari):</b></p><ol><li>Diese Seite in Safari öffnen</li><li>Teilen-Symbol antippen</li><li>„Zum Home-Bildschirm“ wählen</li></ol><p><b>Android (Chrome):</b></p><ol><li>Seite in Chrome öffnen</li><li>Menü ⋮ antippen</li><li>„Zum Startbildschirm hinzufügen“</li></ol></div>`}
   <div class="box2" id="tbox"></div>
   <div class="box2"><h3>Sicherung</h3><p class="hint">Alle Lagerorte und Packungen als Text – zum Aufbewahren oder Übertragen.</p><div class="acts"><button class="btn sec" data-act="export">Daten kopieren</button>${canFile()?'<button class="btn sec" data-act="exportfile">Als Datei sichern</button>':''}</div><textarea id="exp" readonly hidden aria-label="Sicherungsdaten"></textarea></div>
@@ -488,13 +564,70 @@ function typesBox(){const el=$('#tbox');if(!el)return;
   <div class="tlist">${S.types.map((t,i)=>`<div class="trow"><header><b>${esc(t.n)}</b><button type="button" class="xs" data-act="deltype" data-i="${i}">Löschen</button></header>${t.s.length?`<div class="chips">${t.s.map((s,j)=>`<span class="chip s">${esc(s)}<button type="button" data-act="delsub" data-i="${i}" data-j="${j}" aria-label="Sorte ${esc(s)} entfernen">×</button></span>`).join('')}</div>`:''}</div>`).join('')}</div>
   <div class="f" style="margin-bottom:8px"><label class="l" for="mt-in">Neu hinzufügen</label><input type="text" id="mt-in" maxlength="40" placeholder="Name, z. B. Salsiccia"><select id="mt-to" aria-label="Wohin"><option value="">als neue Warenart</option>${S.types.map((t,i)=>`<option value="${i}">als Sorte von „${esc(t.n)}“</option>`).join('')}</select></div>
   <button type="button" class="btn sec sm" data-act="mtadd">Hinzufügen</button><p class="hint">Bereits erfasste Packungen behalten ihre Warenart, auch wenn du sie hier löschst.</p>`}
-function replaceAll(n){S.packs.forEach(p=>delPack(p.id));S={places:n.places,packs:n.packs,types:n.types||clone(DEF_TYPES)};putPlaces();S.packs.forEach(putPack);if(mode!=='db')saveLocal();render()}
+function replaceAll(n){S.packs.filter(p=>mode!=='fb'||!p.placeId||iOwn(place(p.placeId))).forEach(p=>delPack(p.id));if(mode==='fb'){const keep=S.places.filter(pl=>!iOwn(pl));n.places=keep.concat(n.places.filter(x=>!keep.some(k=>k.id===x.id)));n.packs=S.packs.filter(p=>p.placeId&&!iOwn(place(p.placeId))).concat(n.packs)}S={places:n.places,packs:n.packs,types:n.types||clone(DEF_TYPES)};putPlaces();S.packs.forEach(putPack);if(mode!=='db')saveLocal();render()}
 function sample(){
   const d=m=>{const x=new Date();x.setMonth(x.getMonth()-m);return x.toISOString().slice(0,10)};
   const sch={id:nid(),kind:'schrank',name:'Tiefkühlschrank Keller',areas:defAreas('schrank')},tr={id:nid(),kind:'truhe',name:'Truhe Garage',areas:defAreas('truhe')};
   const mk=(an,cut,proc,g,m,pl,ai,note)=>({id:nid(),created:Date.now(),animal:an,animalOther:'',cut,proc,weight:g,date:d(m),placeId:pl.id,areaId:pl.areas[ai].id,note:note||'Beispiel',updated:Date.now()});
   const P=[mk('Reh','Keule','Mit Knochen',1850,1,sch,0),mk('Reh','Rücken','Ausgelöst',620,1,sch,0),mk('Reh','Gulasch','Ausgelöst',800,2,sch,1),mk('Wildschwein','Bauch','Mit Knochen',1400,3,sch,2),mk('Wildschwein','Hackfleisch','Ausgelöst',500,3,sch,2),Object.assign(mk('Wildschwein','','Wurst',900,4,sch,3),{procSub:'Bratwurst'}),mk('Rotwild','Schulter / Blatt','Ausgelöst',2300,6,tr,0),mk('Rotwild','Keule','Schinken',1600,9,tr,1),mk('Fasan','Ganzes Stück','Mit Knochen',950,14,tr,2)];
   S.places.push(sch,tr);P.forEach(p=>S.packs.push(p));putPlaces();P.forEach(putPack);render();toast('Beispiel angelegt – über „Bearbeiten“ wieder löschbar');
+}
+
+/* ---------- Anmeldung & Teilen ---------- */
+const AUTH_ERR={'auth/invalid-credential':'E-Mail oder Passwort stimmt nicht.','auth/wrong-password':'E-Mail oder Passwort stimmt nicht.','auth/user-not-found':'Zu dieser E-Mail gibt es kein Konto.','auth/email-already-in-use':'Für diese E-Mail gibt es schon ein Konto – bitte anmelden.','auth/weak-password':'Das Passwort braucht mindestens 6 Zeichen.','auth/invalid-email':'Die E-Mail-Adresse ist ungültig.','auth/network-request-failed':'Keine Internetverbindung.','auth/too-many-requests':'Zu viele Versuche – bitte kurz warten.','auth/operation-not-allowed':'Anmeldung per E-Mail ist in Firebase noch nicht eingeschaltet.'};
+function loginSheet(){
+  if(!F)return toast('Online-Speicher nicht erreichbar');
+  openSheet(head('<h2>Anmelden</h2>')+`<p>Mit einem Konto sind deine Vorräte auf allen Geräten gleich, und du kannst Lagerorte mit anderen Jägern teilen.</p>
+  <form id="lform" novalidate><div class="f"><label class="l" for="lg-m">E-Mail</label><input id="lg-m" type="text" inputmode="email" autocomplete="email" autocapitalize="off"></div>
+  <div class="f"><label class="l" for="lg-p">Passwort</label><input id="lg-p" type="password" autocomplete="current-password" style="width:100%;min-height:48px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);font-size:16px"></div>
+  <p class="err" id="lg-err"></p>
+  <div class="acts"><button class="btn" type="submit">Anmelden</button><button class="btn sec" type="button" data-act="signup">Neues Konto erstellen</button></div>
+  <div class="acts"><button class="btn sec sm" type="button" data-act="pwreset">Passwort vergessen?</button><button class="btn sec sm" type="button" data-act="skiplogin">Ohne Konto weiter</button></div></form>
+  <p class="hint">Ohne Konto bleiben die Daten nur auf diesem Gerät. Beim ersten Anmelden werden sie in dein Konto übernommen.</p>`,{t:'login'});
+}
+async function doAuth(kind){
+  const m=$('#lg-m').value.trim(),pw=$('#lg-p').value,err=t=>{$('#lg-err').textContent=t};
+  if(!m)return err('Bitte E-Mail eingeben.');
+  try{
+    if(kind==='reset'){await F.sendPasswordResetEmail(FA,m);return err('Wir haben dir eine E-Mail zum Zurücksetzen geschickt.')}
+    if(!pw)return err('Bitte Passwort eingeben.');
+    err('Einen Moment …');
+    if(kind==='up')await F.createUserWithEmailAndPassword(FA,m,pw);else await F.signInWithEmailAndPassword(FA,m,pw);
+    pref.skipLogin=false;savePref();
+  }catch(e){err(AUTH_ERR[e&&e.code]||'Das hat nicht geklappt ('+((e&&e.code)||'Fehler')+').')}
+}
+const CODE_CH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+async function makeInvite(pid){
+  const pl=place(pid);if(!pl)return;let code='';for(let i=0;i<6;i++)code+=CODE_CH[Math.floor(Math.random()*CODE_CH.length)];
+  const out=$('#inv');out.innerHTML='<p class="hint">Code wird erstellt …</p>';
+  try{await F.setDoc(F.doc(FS,'invites',code),{placeId:pid,placeName:pl.name,by:me.uid,expires:F.Timestamp.fromMillis(Date.now()+7*864e5)});
+    out.innerHTML=`<div class="code">${code}</div><p class="hint">7 Tage gültig. Der Mitnutzer öffnet Wildvorrat, meldet sich an und tippt unter „Lager“ auf „Mit Code beitreten“.</p><div class="acts"><button type="button" class="btn sec sm" data-act="copycode" data-v="${code}">Code kopieren</button></div>`}
+  catch(e){out.innerHTML='<p class="err">Code konnte nicht erstellt werden'+(e&&e.code?' ('+esc(e.code)+')':'')+'.</p>'}
+}
+function joinSheet(){
+  if(mode!=='fb'){if(F)return loginSheet();return toast('Online-Speicher nicht erreichbar')}
+  openSheet(head('<h2>Mit Code beitreten</h2>')+`<p>Gib den 6-stelligen Code ein, den du bekommen hast. Danach siehst und verwaltest du diesen Lagerort gemeinsam mit den anderen.</p>
+  <form id="jform" novalidate><div class="f"><label class="l" for="jn-c">Einladungscode</label><input id="jn-c" type="text" maxlength="6" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:.2em;font-size:22px"></div><p class="err" id="jn-err"></p>
+  <div class="acts"><button class="btn" type="submit">Beitreten</button></div></form>`,{t:'join'});
+  setTimeout(()=>{const i=$('#jn-c');if(i)i.focus()},50);
+}
+async function doJoin(){
+  const code=$('#jn-c').value.trim().toUpperCase(),err=t=>{$('#jn-err').textContent=t};
+  if(!/^[A-Z0-9]{6}$/.test(code))return err('Der Code hat 6 Zeichen.');
+  err('Einen Moment …');
+  try{const s=await F.getDoc(F.doc(FS,'invites',code));if(!s.exists())return err('Diesen Code gibt es nicht.');
+    const d=s.data();if(d.expires&&d.expires.toMillis()<Date.now())return err('Dieser Code ist abgelaufen – bitte einen neuen anfordern.');
+    if(place(d.placeId)){closeSheet();return toast('Du bist bereits Mitglied von „'+d.placeName+'“')}
+    await F.updateDoc(F.doc(FS,'places',d.placeId),{members:F.arrayUnion(me.uid),['memberNames.'+me.uid]:me.email||'',lastJoin:code});
+    closeSheet();location.hash='#lager';toast('Du verwaltest jetzt „'+d.placeName+'“ mit');
+  }catch(e){err(e&&e.code==='permission-denied'?'Beitreten nicht möglich – Code abgelaufen oder ungültig.':'Das hat nicht geklappt ('+((e&&e.code)||'Fehler')+').')}
+}
+function shareBox(pl){
+  if(mode!=='fb'||!pl||!pl.members)return mode==='local'&&F?'<div class="box2"><h3>Teilen</h3><p class="hint">Zum Teilen mit anderen bitte zuerst anmelden.</p><div class="acts"><button type="button" class="btn sec sm" data-act="login">Anmelden</button></div></div>':'';
+  const own=pl.owner===me.uid,names=pl.memberNames||{};
+  return `<div class="box2"><h3>Teilen</h3><p class="hint">${isShared(pl)?'Diesen Lagerort verwaltet ihr gemeinsam. Alle Mitglieder sehen und ändern die Packungen darin.':'Nur du siehst diesen Lagerort. Mit einem Code lädst du andere ein.'}</p>
+  <div class="mlist">${pl.members.map(u=>`<div class="mrow"><span>${esc(names[u]||'Mitglied')}${u===me.uid?' <small>(du)</small>':''}${u===pl.owner?' <small>· Besitzer</small>':''}</span>${own&&u!==me.uid?`<button type="button" class="xs" data-act="rmmember" data-u="${esc(u)}">Entfernen</button>`:''}</div>`).join('')}</div>
+  <div class="acts"><button type="button" class="btn sec sm" data-act="invite" data-id="${esc(pl.id)}">Einladungscode erstellen</button></div><div id="inv"></div></div>`;
 }
 
 /* ---------- Toast ---------- */
@@ -511,6 +644,7 @@ document.addEventListener('click',e=>{
   else if(a==='newpack')packForm(null,b.dataset.place!=null?{place:b.dataset.place,area:b.dataset.area||''}:null);
   else if(a==='newplace')placeForm(null);
   else if(a==='editplace')placeForm(place(id));
+  else if(a==='shareplace'){placeForm(place(id));requestAnimationFrame(()=>{const s=$('#inv');if(s)s.parentNode.scrollIntoView({block:'start'})})}
   else if(a==='pack')showPack(id);
   else if(a==='area')showArea(b.dataset.place,b.dataset.area);
   else if(a==='editpack')packForm(S.packs.find(x=>x.id===id));
@@ -540,6 +674,8 @@ document.addEventListener('click',e=>{
     if(+b.dataset.d>0){if(plf.areas.length<24)plf.areas.push(Object.assign({id:nid(),name:(t==='box'?'Box':KINDS[plf.kind].a)+' '+(same.length+1)},t?{type:t}:{}))}
     else if(same.length)plf.areas.splice(plf.areas.lastIndexOf(same[same.length-1]),1);plAreas()}
   else if(a==='plx'){plf.touched=true;plf.areas.splice(+b.dataset.i,1);plAreas()}
+  else if(a==='pldel'&&!iOwn(plf)){if(!arm(b,'Wirklich verlassen? Die Packungen bleiben bei den anderen.'))return;
+    S.places=S.places.filter(x=>x.id!==plf.id);S.packs=S.packs.filter(p=>p.placeId!==plf.id);putPlaces();closeSheet();render();toast('Lagerort verlassen')}
   else if(a==='pldel'){const n=S.packs.filter(p=>p.placeId===plf.id).length;if(!arm(b,n?`Wirklich löschen? ${n} Packungen werden „ohne Lagerort“`:'Wirklich löschen?'))return;
     S.places=S.places.filter(x=>x.id!==plf.id);S.packs.forEach(p=>{if(p.placeId===plf.id){p.placeId='';p.areaId='';putPack(p)}});putPlaces();closeSheet();render();toast('Lagerort gelöscht')}
   else if(a==='export'){const txt=backupText();const ta=$('#exp');ta.value=txt;
@@ -552,9 +688,18 @@ document.addEventListener('click',e=>{
     const packs=j.packs.filter(x=>x&&typeof x==='object').slice(0,5000).map(x=>({id:okId(x.id)?x.id:nid(),created:+x.created||Date.now(),animal:ANIMALS.includes(x.animal)?x.animal:'Sonstiges',animalOther:sStr(x.animalOther,60)||(ANIMALS.includes(x.animal)?'':sStr(x.animal,60)),cut:sStr(x.cut,60),proc:sStr(x.proc,40),procSub:sStr(x.procSub,40),weight:Math.max(0,Math.round(+x.weight||0)),date:/^\d{4}-\d{2}-\d{2}$/.test(x.date)?x.date:'',placeId:sStr(x.placeId,60),areaId:sStr(x.areaId,60),note:sStr(x.note,300),updated:Date.now()}));
     replaceAll({places,packs,types:cleanTypes(j.types)||clone(S.types)});closeSheet();toast('Sicherung wiederhergestellt')}
   else if(a==='exportfile')exportFile();
+  else if(a==='login')loginSheet();
+  else if(a==='signup')doAuth('up');
+  else if(a==='pwreset')doAuth('reset');
+  else if(a==='skiplogin'){pref.skipLogin=true;savePref();closeSheet()}
+  else if(a==='logout'){if(!arm(b,'Wirklich abmelden?'))return;F.signOut(FA)}
+  else if(a==='join')joinSheet();
+  else if(a==='invite')makeInvite(id);
+  else if(a==='copycode'){try{navigator.clipboard.writeText(v).then(()=>toast('Code kopiert'),()=>toast('Code: '+v))}catch(x){toast('Code: '+v)}}
+  else if(a==='rmmember'){if(!arm(b,'Sicher?'))return;const u=b.dataset.u;q('pl'+plf.id,()=>F.updateDoc(F.doc(FS,'places',plf.id),{members:F.arrayRemove(u),['memberNames.'+u]:F.deleteField()})).then(()=>toast('Mitglied entfernt'))}
   else if(a==='wipe'){if(!arm(b,'Wirklich alles löschen?'))return;replaceAll({places:[],packs:[],types:clone(DEF_TYPES)});closeSheet();toast('Alle Daten gelöscht')}
 });
-document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='pform')savePack();else if(e.target.id==='plform')savePlace()});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='lform')doAuth('in');else if(e.target.id==='jform')doJoin();else if(e.target.id==='pform')savePack();else if(e.target.id==='plform')savePlace()});
 document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='q'){qv=t.value;renderVorrat()}
   else if(t.id==='pf-w'){const w=parseW(t.value);$('#pf-wh').textContent=!t.value.trim()?'Ohne Einheit: unter 30 = kg, sonst g':isNaN(w)?'Nicht erkannt':'= '+fmtW(w)}

@@ -1,0 +1,66 @@
+rules_version = '2';
+// Sicherheitsregeln für Wildvorrat
+// – Jeder sieht nur Lagerorte, in denen er Mitglied ist.
+// – Packungen in einem Lagerort sehen und ändern alle Mitglieder.
+// – Beitreten nur mit gültigem, 7 Tage gültigem Einladungscode.
+// – Mitglieder verwaltet nur der Besitzer; jeder kann selbst austreten.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function isMember(pid) {
+      return signedIn() && me() in get(/databases/$(db)/documents/places/$(pid)).data.members;
+    }
+
+    // Eigene Daten: Warenarten und Packungen ohne Lagerort
+    match /users/{uid} {
+      allow read, write: if signedIn() && me() == uid;
+      match /{rest=**} {
+        allow read, write: if signedIn() && me() == uid;
+      }
+    }
+
+    match /places/{pid} {
+      allow read: if signedIn() && me() in resource.data.members;
+      allow create: if signedIn()
+        && request.resource.data.owner == me()
+        && request.resource.data.members == [me()];
+      allow delete: if signedIn() && resource.data.owner == me();
+      allow update: if signedIn() && (
+        // Mitglieder: Name, Art und Bereiche ändern
+        (me() in resource.data.members
+          && changed().hasOnly(['name', 'kind', 'areas', 'updated']))
+        // Besitzer: zusätzlich Mitglieder entfernen
+        || (resource.data.owner == me()
+          && request.resource.data.owner == me()
+          && me() in request.resource.data.members
+          && changed().hasOnly(['name', 'kind', 'areas', 'updated', 'members', 'memberNames']))
+        // Beitreten mit gültigem Code
+        || (!(me() in resource.data.members)
+          && changed().hasOnly(['members', 'memberNames', 'lastJoin'])
+          && request.resource.data.members.toSet() == resource.data.members.toSet().union([me()].toSet())
+          && get(/databases/$(db)/documents/invites/$(request.resource.data.lastJoin)).data.placeId == pid
+          && get(/databases/$(db)/documents/invites/$(request.resource.data.lastJoin)).data.expires > request.time)
+        // Selbst austreten (nicht der Besitzer)
+        || (me() in resource.data.members
+          && resource.data.owner != me()
+          && changed().hasOnly(['members', 'memberNames'])
+          && request.resource.data.members.toSet() == resource.data.members.toSet().difference([me()].toSet()))
+      );
+
+      match /packs/{packId} {
+        allow read, write: if isMember(pid);
+      }
+    }
+
+    // Einladungscodes: nur gezielt abrufbar, nicht auflistbar
+    match /invites/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.by == me()
+        && isMember(request.resource.data.placeId);
+      allow delete: if signedIn() && resource.data.by == me();
+    }
+  }
+}
