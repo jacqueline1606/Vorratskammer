@@ -1,4 +1,5 @@
 name: Web-App veröffentlichen
+# Veröffentlicht web/ (inkl. Firebase-SDK) auf GitHub Pages für das iPhone
 
 on:
   push:
