@@ -24,7 +24,7 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Firebase-SDK für Offline-Betrieb einbinden
+      - name: Firebase-SDK und QR-Leser für Offline-Betrieb einbinden
         run: |
           V=12.11.0
           mkdir -p web/fb
@@ -33,6 +33,8 @@ jobs:
           done
           sed -i "s#https://www.gstatic.com/firebasejs/$V/#./#g" web/fb/*.js
           ls -la web/fb
+          mkdir -p web/lib
+          curl -fsSL "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" -o web/lib/jsQR.js || echo "jsQR nicht geladen – QR-Scan nutzt dann nur die eingebaute Erkennung"
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

@@ -24,6 +24,14 @@ Die App läuft auf dem iPhone als Web-App aus `web/`, veröffentlicht über GitH
 
 Die Web-App funktioniert nach dem ersten Öffnen auch ohne Empfang (z. B. im Keller). Bei jeder Änderung in `web/` wird die Seite automatisch neu veröffentlicht (Workflow „Web-App veröffentlichen“).
 
+## Etiketten, Haltbarkeit & QR-Code
+
+- Jede Packung bekommt ein **Haltbarkeitsdatum** (Vorschlag aus Einfrierdatum: Wild 12 Monate, Wildschwein/Federwild 8, Wurst/Geräuchertes 6, Hack/Innereien/Gegartes 4 – änderbar). Bald fällige Packungen werden markiert.
+- **Etikett** (bei der Packung oder direkt nach dem Anlegen): Logo, Wildart mit Bild, Gewicht, Einfrier- und Haltbarkeitsdatum, QR-Code und 6-stelliger Code. Größen: 76×50, 76×76, 62×29, 50×30 mm.
+- **Drucken** über den Druckdialog des Handys (AirPrint am iPhone, Android-Druckdienst) – oder als Bild speichern/teilen und in der App des Druckerherstellers drucken.
+- Eigenes **Logo** und eine **Zusatzzeile** stellt man unter dem Datenbank-Symbol ein.
+- **QR scannen:** Scan-Knopf neben der Suche öffnet die Kamera; das Etikett öffnet direkt die Packung. Alternativ den Code vom Etikett eintippen oder den QR-Code mit der Kamera-App scannen.
+
 ## Konto & gemeinsame Lagerorte
 
 Mit einem Konto (E-Mail + Passwort) sind die Daten auf allen Geräten gleich – Android und iPhone. Gespeichert wird in Firebase (Projekt `vorratskammer-5f669`, Standort Frankfurt); die App funktioniert auch ohne Empfang und gleicht später ab.

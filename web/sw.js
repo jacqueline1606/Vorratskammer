@@ -1,8 +1,8 @@
 // Offline-Unterstützung: App-Dateien werden zwischengespeichert, damit Wildvorrat
 // auch im Keller ohne Empfang startet. Bei Netz wird im Hintergrund aktualisiert.
-const CACHE = 'wildvorrat-v3';
+const CACHE = 'wildvorrat-v4';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
-const OPTIONAL = ['./fb/firebase-app.js', './fb/firebase-auth.js', './fb/firebase-firestore.js'];
+const OPTIONAL = ['./fb/firebase-app.js', './fb/firebase-auth.js', './fb/firebase-firestore.js', './lib/jsQR.js'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES).then(() => Promise.all(OPTIONAL.map(f => c.add(f).catch(() => {}))))));
   self.skipWaiting();
